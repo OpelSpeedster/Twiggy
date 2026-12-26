@@ -1,0 +1,20 @@
+import { getDb } from "@/lib/db";
+import { json } from "@/lib/http";
+import { startOrderSimulator } from "@/lib/simulator";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+export async function GET() {
+  const db = getDb();
+  startOrderSimulator();
+  const restaurants = db.prepare("SELECT COUNT(*) AS n FROM restaurants").get() as { n: number };
+  const dishes = db.prepare("SELECT COUNT(*) AS n FROM dishes").get() as { n: number };
+  return json({
+    ok: true,
+    service: "twiggy-genie",
+    restaurants: restaurants.n,
+    dishes: dishes.n,
+    groq: Boolean(process.env.GROQ_API_KEY),
+  });
+}

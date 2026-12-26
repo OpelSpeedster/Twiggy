@@ -1,0 +1,169 @@
+:root {
+  --bg: #140c09;
+  --bg-2: #1e120e;
+  --panel: #261610;
+  --panel-2: #311c14;
+  --line: rgba(255, 214, 170, 0.14);
+  --saffron: #f4a261;
+  --chili: #e76f51;
+  --leaf: #8fbf6a;
+  --cream: #fff4e6;
+  --muted: #cbb6a4;
+  --danger: #ff6b6b;
+  --shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+  --radius: 18px;
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Times New Roman", serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: radial-gradient(circle at top, #3a1d12, var(--bg) 42%); color: var(--cream); }
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+a { color: var(--saffron); }
+
+.app-shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 22px;
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(12px);
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: rgba(20, 12, 9, 0.82);
+}
+
+.brand {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.brand-mark {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, var(--saffron), var(--chili));
+  color: #2a120b;
+  font-weight: 800;
+}
+.brand h1 { margin: 0; font-size: 1.25rem; letter-spacing: 0.02em; }
+.brand p { margin: 0; color: var(--muted); font-size: 0.85rem; }
+
+.layout {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr) 320px;
+  gap: 16px;
+  padding: 16px;
+}
+
+.panel {
+  background: linear-gradient(180deg, var(--panel), var(--bg-2));
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  min-height: 0;
+}
+
+.panel h2, .panel h3 { margin: 0 0 10px; }
+.panel-body { padding: 16px; }
+
+.auth-card {
+  max-width: 460px;
+  margin: 8vh auto;
+  padding: 28px;
+}
+.stack { display: grid; gap: 10px; }
+label { display: grid; gap: 6px; color: var(--muted); font-size: 0.92rem; }
+input, select, textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  background: #1a0f0c;
+  color: var(--cream);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.btn {
+  border: 0;
+  border-radius: 12px;
+  padding: 10px 14px;
+  background: linear-gradient(135deg, var(--saffron), #ef8f4a);
+  color: #2a120b;
+  font-weight: 700;
+}
+.btn.secondary { background: #3a241b; color: var(--cream); }
+.btn.ghost { background: transparent; color: var(--cream); border: 1px solid var(--line); }
+.btn.danger { background: #6d2424; color: white; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+.chat {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: calc(100vh - 110px);
+}
+.chips { display: flex; gap: 8px; flex-wrap: wrap; padding: 12px 16px 0; }
+.chip {
+  border: 1px solid var(--line);
+  background: #2b1913;
+  color: var(--cream);
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 0.85rem;
+}
+.messages { padding: 16px; overflow: auto; display: grid; gap: 12px; align-content: start; }
+.bubble {
+  max-width: 86%;
+  padding: 12px 14px;
+  border-radius: 16px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+.bubble.user { margin-left: auto; background: #4a2a1c; }
+.bubble.assistant { background: #2a1812; border: 1px solid var(--line); }
+.trace {
+  margin-top: 8px;
+  border-top: 1px dashed var(--line);
+  padding-top: 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.trace details { margin: 6px 0; }
+.composer {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  gap: 8px;
+  padding: 12px;
+  border-top: 1px solid var(--line);
+}
+.cart-item, .order-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.muted { color: var(--muted); }
+.ok { color: var(--leaf); }
+.bad { color: var(--danger); }
+.totals { display: grid; gap: 4px; margin-top: 10px; }
+.status-pill {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #3a241b;
+  font-size: 0.78rem;
+}
+
+@media (max-width: 1100px) {
+  .layout { grid-template-columns: 1fr; }
+  .chat { min-height: 70vh; }
+}

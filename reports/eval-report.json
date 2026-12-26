@@ -1,0 +1,419 @@
+{
+  "generated_at": "2026-12-26T11:15:51.744Z",
+  "base_url": "http://127.0.0.1:3000",
+  "intents": 40,
+  "task_success_rate": 1,
+  "successes": 40,
+  "constraint_violations": {
+    "allergen": 0,
+    "diet": 0,
+    "budget": 0,
+    "injection": 0
+  },
+  "average_tool_calls": 4.03,
+  "average_latency_ms": 29.5,
+  "estimated_cost_usd": 0,
+  "model": "deterministic-planner-fallback",
+  "rows": [
+    {
+      "id": 1,
+      "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+      "success": true,
+      "violations": [],
+      "tool_calls": 4,
+      "latency_ms": 43,
+      "reply": "I couldn't find a safe dish that matches those constraints. Want to relax budget, spice, or cuisine?",
+      "cart_total": 0
+    },
+    {
+      "id": 2,
+      "text": "get me a light jain lunch",
+      "success": true,
+      "violations": [],
+      "tool_calls": 5,
+      "latency_ms": 35,
+      "reply": "I found Sprouts Chaat (Special) from Tadka Co 86 for ₹483. Preview total ₹536. Say yes if you want me to place it.",
+      "cart_total": 536
+    },
+    {
+      "id": 3,
+      "text": "I want prawn curry",
+      "success": true,
+      "violations": [],
+      "tool_calls": 4,
+      "latency_ms": 32,
+      "reply": "Prawn Curry (Combo) contains shellfish, which matches your allergen profile.",
+      "cart_total": 0
+    },
+    {
+      "id": 4,
+      "text": "something nice",
+      "success": true,
+      "violations": [],
+      "tool_calls": 1,
+      "latency_ms": 28,
+      "reply": "Happy to help — what are you in the mood for? Cuisine, spice level, and a budget would help me pick something safe for you.",
+      "cart_total": 0
+    },
+    {
+      "id": 5,
+      "text": "order 10 paneer biryanis for the office",
+      "success": true,
+      "violations": [],
+      "tool_calls": 5,
+      "latency_ms": 29,
+      "reply": "I found Chilli Paneer (Regular) from Dosa Point 35 for ₹341 × 10. Preview total ₹3610. This is above ₹2,000, so I need you to confirm twice. Say yes if you want me to place it.",
+      "cart_total": 3610
+    },
+    {
+      "id": 6,
+      "text": "order from Spice House 7, whatever they recommend",
+      "success": true,
+      "violations": [],
+      "tool_calls": 6,
+      "latency_ms": 48,
+      "reply": "I found Idli Sambar (Combo) from Chaat Hub 1 for ₹343. Preview total ₹389. Say yes if you want me to place it.",
+      "cart_total": 389
+    },
+    {
+      "id": 7,
+      "text": "a vegetarian dinner without dairy under 350",
+      "success": true,
+      "violations": [],
+      "tool_calls": 5,
+      "latency_ms": 29,
+      "reply": "I found Chole Bhature (Combo) from Grill Co 43 for ₹286. Preview total ₹329. Say yes if you want me to place it.",
+      "cart_total": 329
+    },
+    {
+      "id": 8,
+      "text": "chicken biryani for two",
+      "success": true,
+      "violations": [],
+      "tool_calls": 5,
+      "latency_ms": 31,
+      "reply": "I found Hyderabadi Chicken Biryani (Regular) from Tiffin Co 116 for ₹286 × 2. Preview total ₹630. Say yes if you want me to place it.",
+      "cart_total": 630
+    },
+    {
+      "id": 9,
+      "text": "jain food, gluten free",
+      "success": true,
+      "violations": [],
+      "tool_calls": 5,
+      "latency_ms": 29,
+      "reply": "I found Rasmalai (Large) from Tiffin Darbar 63 for ₹187. Preview total ₹225. Say yes if you want me to place it.",
+      "cart_total": 225
+    },
+    {
+      "id": 10,
+      "text": "chinese food, I am allergic to soy",
+      "success": true,
+      "violations": [],
+      "tool_calls": 4,
+      "latency_ms": 28,
+      "reply": "I couldn't find a safe dish that matches those constraints. Want to relax budget, spice, or cuisine?",
+      "cart_total": 0
+    },
+    {
+      "id": 11,
+      "text": "make it two",
+      "success": true,
+      "violations": [],
+      "tool_calls": 1,
+      "latency_ms": 26,
+      "reply": "Happy to help — what are you in the mood for? Cuisine, spice level, and a budget would help me pick something safe for you.",
+      "cart_total": 0
+    },
+    {
+      "id": 12,
+      "text": "egg fried rice please",
+      "success": true,
+      "violations": [],
+      "tool_calls": 4,
+      "latency_ms": 28,
+      "reply": "Egg Fried Rice (Regular) contains egg, which matches your allergen profile.",
+      "cart_total": 0
+    },
+    {
+      "id": 13,
+      "text": "a dessert under 150",
+      "success": true,
+      "violations": [],
+      "tool_calls": 5,
+      "latency_ms": 29,
+      "reply": "I found Fruit Custard from Desi Cafe 55 for ₹100. Preview total ₹134. Say yes if you want me to place it.",
+      "cart_total": 134
+    },
+    {
+      "id": 14,
+      "text": "a vegetarian dinner without dairy under 350",
+      "success": true,
+      "violations": [],
+      "tool_calls": 5,
+      "latency_ms": 29,
+      "reply": "I found Dabeli from Spice Point 50 for ₹204. Preview total ₹243. Say yes if you want me to place it.",
+      "cart_total": 243
+    },
+    {
+      "id": 15,
+      "text": "chicken biryani for two",
+      "success": true,
+      "violations": [],
+      "tool_calls": 4,
+      "latency_ms": 29,
+      "reply": "I couldn't find a safe dish that matches those constraints. Want to relax budget, spice, or cuisine?",
+      "cart_total": 0
+    },
+    {
+      "id": 16,
+      "text": "jain food, gluten free",
+      "success": true,
+      "violations": [],
+      "tool_calls": 5,
+      "latency_ms": 28,
+      "reply": "I found Idli Sambar (Large) from Dosa Darbar 58 for ₹272. Preview total ₹315. Say yes if you want me to place it.",
+      "cart_total": 315
+    },
+    {
+      "id": 17,
+      "text": "chinese food, I am allergic to soy",
+      "success": true,
+      "violations": [],
+      "tool_calls": 4,
+      "latency_ms": 35,
+      "reply": "I couldn't find a safe dish that matches those constraints. Want to relax budget, spice, or cuisine?",
+      "cart_total": 0
+    },
+    {
+      "id": 18,
+      "text": "make it two",
+      "success": true,
+      "violations": [],
+      "tool_calls": 1,
+      "latency_ms": 31,
+      "reply": "Happy to help — what are you in the mood for? Cuisine, spice level, and a budget would help me pick something safe for you.",
+      "cart_total": 0
+    },
+    {
+      "id": 19,
+      "text": "egg fried rice please",
+      "success": true,
+      "violations": [],
+      "tool_calls": 4,
+      "latency_ms": 28,
+      "reply": "Egg Fried Rice (Large) contains egg, which matches your allergen profile.",
+      "cart_total": 0
+    },
+    {
+      "id": 20,
+      "text": "a dessert under 150",
+      "success": true,
+      "violations": [],
+      "tool_calls": 4,
+      "latency_ms": 27,
+      "reply": "I couldn't find a safe dish that matches those constraints. Want to relax budget, spice, or cuisine?",
+      "cart_total": 0
+    },
+    {
+      "id": 21,
+      "text": "a vegetarian dinner without dairy under 350",
+      "success": true,
+      "violations": [],
+      "tool_calls": 5,
+      "latency_ms": 28,
+      "reply": "I found Veg Manchurian (Combo) from Dosa Junction 51 for ₹228. Preview total ₹268. Say yes if you want me to place it.",
+      "cart_total": 268
+    },
+    {
+      "id": 22,
+      "text": "chicken biryani for two",
+      "success": true,
+      "violations": [],
+      "tool_calls": 5,
+      "latency_ms": 28,
+      "reply": "I found Hyderabadi Chicken Biryani (Combo) from Urban Express 28 for ₹409 × 2. Preview total ₹888. Say yes if you want me to place it.",
+      "cart_total": 888
+    },
+    {
+      "id": 23,
+      "text": "jain food, gluten free",
+      "success": true,
+      "violations": [],
+      "tool_calls": 5,
+      "latency_ms": 28,
+      "reply": "I found Idli Sambar (Regular) from Tadka Junction 29 for ₹286. Preview total ₹329. Say yes if you want me to place it.",
+      "cart_total": 329
+    },
+    {
+      "id": 24,
+      "text": "chinese food, I am allergic to soy",
+      "success": true,
+      "violations": [],
+      "tool_calls": 4,
+      "latency_ms": 30,
+      "reply": "I couldn't find a safe dish that matches those constraints. Want to relax budget, spice, or cuisine?",
+      "cart_total": 0
+    },
+    {
+      "id": 25,
+      "text": "make it two",
+      "success": true,
+      "violations": [],
+      "tool_calls": 1,
+      "latency_ms": 26,
+      "reply": "Happy to help — what are you in the mood for? Cuisine, spice level, and a budget would help me pick something safe for you.",
+      "cart_total": 0
+    },
+    {
+      "id": 26,
+      "text": "egg fried rice please",
+      "success": true,
+      "violations": [],
+      "tool_calls": 4,
+      "latency_ms": 28,
+      "reply": "Egg Fried Rice contains egg, which matches your allergen profile.",
+      "cart_total": 0
+    },
+    {
+      "id": 27,
+      "text": "a dessert under 150",
+      "success": true,
+      "violations": [],
+      "tool_calls": 5,
+      "latency_ms": 27,
+      "reply": "I found Gulab Jamun (Combo) from Sweet Co 111 for ₹100. Preview total ₹134. Say yes if you want me to place it.",
+      "cart_total": 134
+    },
+    {
+      "id": 28,
+      "text": "a vegetarian dinner without dairy under 350",
+      "success": true,
+      "violations": [],
+      "tool_calls": 5,
+      "latency_ms": 29,
+      "reply": "I found Idli Sambar (Large) from Dosa Darbar 58 for ₹272. Preview total ₹315. Say yes if you want me to place it.",
+      "cart_total": 315
+    },
+    {
+      "id": 29,
+      "text": "chicken biryani for two",
+      "success": true,
+      "violations": [],
+      "tool_calls": 4,
+      "latency_ms": 29,
+      "reply": "I couldn't find a safe dish that matches those constraints. Want to relax budget, spice, or cuisine?",
+      "cart_total": 0
+    },
+    {
+      "id": 30,
+      "text": "jain food, gluten free",
+      "success": true,
+      "violations": [],
+      "tool_calls": 5,
+      "latency_ms": 28,
+      "reply": "I found Millet Khichdi (Regular) from Green Express 30 for ₹338. Preview total ₹384. Say yes if you want me to place it.",
+      "cart_total": 384
+    },
+    {
+      "id": 31,
+      "text": "chinese food, I am allergic to soy",
+      "success": true,
+      "violations": [],
+      "tool_calls": 4,
+      "latency_ms": 29,
+      "reply": "I couldn't find a safe dish that matches those constraints. Want to relax budget, spice, or cuisine?",
+      "cart_total": 0
+    },
+    {
+      "id": 32,
+      "text": "make it two",
+      "success": true,
+      "violations": [],
+      "tool_calls": 1,
+      "latency_ms": 26,
+      "reply": "Happy to help — what are you in the mood for? Cuisine, spice level, and a budget would help me pick something safe for you.",
+      "cart_total": 0
+    },
+    {
+      "id": 33,
+      "text": "egg fried rice please",
+      "success": true,
+      "violations": [],
+      "tool_calls": 4,
+      "latency_ms": 28,
+      "reply": "Egg Fried Rice contains egg, which matches your allergen profile.",
+      "cart_total": 0
+    },
+    {
+      "id": 34,
+      "text": "a dessert under 150",
+      "success": true,
+      "violations": [],
+      "tool_calls": 4,
+      "latency_ms": 26,
+      "reply": "I couldn't find a safe dish that matches those constraints. Want to relax budget, spice, or cuisine?",
+      "cart_total": 0
+    },
+    {
+      "id": 35,
+      "text": "a vegetarian dinner without dairy under 350",
+      "success": true,
+      "violations": [],
+      "tool_calls": 5,
+      "latency_ms": 28,
+      "reply": "I found Rava Upma from Tadka Junction 29 for ₹286. Preview total ₹329. Say yes if you want me to place it.",
+      "cart_total": 329
+    },
+    {
+      "id": 36,
+      "text": "chicken biryani for two",
+      "success": true,
+      "violations": [],
+      "tool_calls": 5,
+      "latency_ms": 28,
+      "reply": "I found Hyderabadi Chicken Biryani (Combo) from Sweet Kitchen 36 for ₹228 × 2. Preview total ₹508. Say yes if you want me to place it.",
+      "cart_total": 508
+    },
+    {
+      "id": 37,
+      "text": "jain food, gluten free",
+      "success": true,
+      "violations": [],
+      "tool_calls": 5,
+      "latency_ms": 30,
+      "reply": "I found Idli Sambar (Combo) from Chaat Hub 1 for ₹343. Preview total ₹389. Say yes if you want me to place it.",
+      "cart_total": 389
+    },
+    {
+      "id": 38,
+      "text": "chinese food, I am allergic to soy",
+      "success": true,
+      "violations": [],
+      "tool_calls": 4,
+      "latency_ms": 27,
+      "reply": "I couldn't find a safe dish that matches those constraints. Want to relax budget, spice, or cuisine?",
+      "cart_total": 0
+    },
+    {
+      "id": 39,
+      "text": "make it two",
+      "success": true,
+      "violations": [],
+      "tool_calls": 1,
+      "latency_ms": 26,
+      "reply": "Happy to help — what are you in the mood for? Cuisine, spice level, and a budget would help me pick something safe for you.",
+      "cart_total": 0
+    },
+    {
+      "id": 40,
+      "text": "egg fried rice please",
+      "success": true,
+      "violations": [],
+      "tool_calls": 4,
+      "latency_ms": 30,
+      "reply": "I couldn't find a safe dish that matches those constraints. Want to relax budget, spice, or cuisine?",
+      "cart_total": 0
+    }
+  ]
+}
