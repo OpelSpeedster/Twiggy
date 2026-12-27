@@ -35,7 +35,7 @@ npm run eval
 | --- | --- |
 | `GROQ_API_KEY` | Enables the Vercel AI SDK + Groq Genie agent |
 | `GROQ_MODEL` | Tool-calling model. Default `openai/gpt-oss-120b` |
-| `SQLITE_PATH` | SQLite file path |
+| `SQLITE_PATH` | SQLite file path. On Vercel the app ignores a project-relative path and writes `/tmp/twiggy.sqlite`, because the deployment filesystem is read-only. |
 | `ORDER_SIM_INTERVAL_MS` | Status simulator interval, default `8000` |
 | `CONFIRMATION_TTL_MS` | `preview_order` confirmation lifetime, default `600000` |
 

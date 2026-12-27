@@ -9,6 +9,7 @@ export function errorResponse(error: unknown) {
   const status = err.status || 500;
   const headers: Record<string, string> = {};
   if (status === 429 && err.retryAfter) headers["Retry-After"] = String(err.retryAfter);
+  if (status >= 500) console.error(error);
   const message = status >= 500 ? "Internal error" : err.message || "Request failed";
   return json({ ok: false, error: message }, status, headers);
 }

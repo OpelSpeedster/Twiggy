@@ -2,6 +2,9 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   serverExternalPackages: ["better-sqlite3", "@modelcontextprotocol/sdk"],
+  outputFileTracingIncludes: {
+    "/*": ["./data/restaurants.json", "./data/dishes.json"],
+  },
   poweredByHeader: false,
   async headers() {
     return [

@@ -9,8 +9,17 @@ declare global {
   var __twiggyDb: Database.Database | undefined;
 }
 
-function sqlitePath(): string {
-  if (process.env.SQLITE_PATH) return path.resolve(process.env.SQLITE_PATH);
+export function sqlitePath(): string {
+  const configured = process.env.SQLITE_PATH?.trim();
+  // Vercel’s app directory is read-only. A local SQLITE_PATH such as
+  // ./data/twiggy.sqlite cannot be created there, which crashes signup/login.
+  if (process.env.VERCEL) {
+    if (configured && path.resolve(configured).replace(/\\/g, "/").startsWith("/tmp/")) {
+      return path.resolve(configured);
+    }
+    return "/tmp/twiggy.sqlite";
+  }
+  if (configured) return path.resolve(configured);
   return path.join(process.cwd(), "data", "twiggy.sqlite");
 }
 

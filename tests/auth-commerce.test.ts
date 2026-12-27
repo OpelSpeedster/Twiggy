@@ -10,13 +10,26 @@ import {
   trackOrder,
   viewCart,
 } from "../src/lib/commerce";
-import { getDb } from "../src/lib/db";
+import { getDb, sqlitePath } from "../src/lib/db";
 import { POST as evalToken } from "../src/app/api/eval/token/route";
 import { POST as loginRoute } from "../src/app/api/auth/login/route";
 import { deliveryEtaMinutes } from "../src/lib/eta";
 import { sanitizeRestaurantDescription } from "../src/lib/sanitize";
 import { dishAllergenHits } from "../src/lib/allergens";
 import { makeUser } from "./helpers";
+
+describe("sqlite path", () => {
+  it("uses /tmp on Vercel even when SQLITE_PATH points at the read-only app directory", () => {
+    const previousVercel = process.env.VERCEL;
+    const previousPath = process.env.SQLITE_PATH;
+    process.env.VERCEL = "1";
+    process.env.SQLITE_PATH = "./data/twiggy.sqlite";
+    expect(sqlitePath().replace(/\\/g, "/")).toBe("/tmp/twiggy.sqlite");
+    process.env.SQLITE_PATH = previousPath;
+    if (previousVercel === undefined) delete process.env.VERCEL;
+    else process.env.VERCEL = previousVercel;
+  });
+});
 
 describe("auth and isolation", () => {
   it("signs up, logs in, and isolates carts", async () => {

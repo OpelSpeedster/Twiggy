@@ -4,7 +4,15 @@ import type Database from "better-sqlite3";
 import type { Dish, Restaurant } from "./types";
 
 function dataFile(name: string): string {
-  return path.join(process.cwd(), "data", name);
+  const candidates = [
+    path.join(process.cwd(), "data", name),
+    path.join(process.cwd(), "..", "data", name),
+    path.join("/var/task", "data", name),
+  ];
+  for (const file of candidates) {
+    if (fs.existsSync(file)) return file;
+  }
+  return candidates[0]!;
 }
 
 export function seedIfNeeded(db: Database.Database) {
