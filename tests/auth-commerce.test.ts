@@ -14,6 +14,7 @@ import { getDb, sqlitePath } from "../src/lib/db";
 import { POST as evalToken } from "../src/app/api/eval/token/route";
 import { POST as loginRoute } from "../src/app/api/auth/login/route";
 import { deliveryEtaMinutes } from "../src/lib/eta";
+import { runPlanner } from "../src/lib/planner";
 import { sanitizeRestaurantDescription } from "../src/lib/sanitize";
 import { dishAllergenHits } from "../src/lib/allergens";
 import { makeUser } from "./helpers";
@@ -28,6 +29,25 @@ describe("sqlite path", () => {
     process.env.SQLITE_PATH = previousPath;
     if (previousVercel === undefined) delete process.env.VERCEL;
     else process.env.VERCEL = previousVercel;
+  });
+});
+
+describe("restaurant menu requests", () => {
+  it("lists the named restaurant instead of repeating one city-wide dish", async () => {
+    const { user } = await makeUser({ diet: "veg", city: "Bengaluru" });
+    const royal = await runPlanner(user, "show me the menu at Royal Co 19");
+    const urban = await runPlanner(user, "show me the menu at Urban Junction 109");
+    const biryani = await runPlanner(user, "show me the menu at Biryani Express 31");
+
+    expect(royal.reply).toContain("Royal Co 19");
+    expect(urban.reply).toContain("Urban Junction 109");
+    expect(biryani.reply).toContain("Biryani Express 31");
+    expect(royal.reply).not.toEqual(urban.reply);
+    expect(urban.reply).not.toEqual(biryani.reply);
+    expect(royal.reply).not.toContain("Chaat Hub 1");
+    expect(urban.reply).not.toContain("Idli Sambar");
+    expect(royal.toolCalls.some((call) => call.tool === "get_menu")).toBe(true);
+    expect(viewCart(user).data.items).toHaveLength(0);
   });
 });
 

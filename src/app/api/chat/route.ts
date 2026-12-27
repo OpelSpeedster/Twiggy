@@ -1,4 +1,4 @@
-import { groq } from "@ai-sdk/groq";
+import { createGoogle } from "@ai-sdk/google";
 import { convertToModelMessages, generateText, stepCountIs, type UIMessage } from "ai";
 import { requireUser } from "@/lib/auth";
 import { buildAgentTools, GENIE_SYSTEM_PROMPT } from "@/lib/agent-tools";
@@ -9,11 +9,12 @@ import { getDb } from "@/lib/db";
 import { startOrderSimulator } from "@/lib/simulator";
 import { assertBrowserWrite, assertRateLimit, readJsonBody } from "@/lib/security";
 import { errorResponse } from "@/lib/http";
+import { geminiApiKey, geminiModelId } from "@/lib/llm";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-let groqBlockedUntil = 0;
+let geminiBlockedUntil = 0;
 
 function trimMessages(messages: UIMessage[]): UIMessage[] {
   return messages.slice(-10).map((message) => {
@@ -42,9 +43,9 @@ function tracesFromSteps(steps: Array<{ toolCalls?: Array<{ toolCallId?: string;
   return traces;
 }
 
-function groqRateLimited(error: unknown) {
+function geminiRateLimited(error: unknown) {
   const err = error as { statusCode?: number; message?: string; lastError?: { statusCode?: number } };
-  return err.statusCode === 429 || err.lastError?.statusCode === 429 || /rate limit/i.test(String(err.message || ""));
+  return err.statusCode === 429 || err.lastError?.statusCode === 429 || /rate limit|resource exhausted|quota/i.test(String(err.message || ""));
 }
 
 export async function POST(request: Request) {
@@ -65,26 +66,28 @@ export async function POST(request: Request) {
       return plannerUiStream(planned.reply, planned.toolCalls);
     };
 
-    if (!process.env.GROQ_API_KEY || Date.now() < groqBlockedUntil) {
+    const apiKey = geminiApiKey();
+    if (!apiKey || Date.now() < geminiBlockedUntil) {
       return plannerFallback();
     }
 
     try {
-      const modelId = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
+      const google = createGoogle({ apiKey });
       const generated = await generateText({
-        model: groq(modelId),
+        model: google(geminiModelId()),
         system: `${GENIE_SYSTEM_PROMPT}\n${profileBlock}`,
         messages: await convertToModelMessages(messages),
         tools: buildAgentTools(user),
         stopWhen: stepCountIs(6),
         providerOptions: {
-          groq: { reasoningEffort: "low" },
+          google: { thinkingConfig: { thinkingLevel: "minimal" } },
         },
       });
       const reply = generated.text?.trim() || "I could not generate a reply.";
       return plannerUiStream(reply, tracesFromSteps(generated.steps as never));
     } catch (error) {
-      if (groqRateLimited(error)) groqBlockedUntil = Date.now() + 15 * 60_000;
+      if (geminiRateLimited(error)) geminiBlockedUntil = Date.now() + 15 * 60_000;
+      console.error(error);
       return plannerFallback();
     }
   } catch (error) {

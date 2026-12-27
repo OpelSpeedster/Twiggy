@@ -1,5 +1,6 @@
 import { getDb } from "@/lib/db";
 import { errorResponse, json } from "@/lib/http";
+import { geminiEnabled, geminiModelId } from "@/lib/llm";
 import { startOrderSimulator } from "@/lib/simulator";
 
 export const runtime = "nodejs";
@@ -16,7 +17,8 @@ export async function GET() {
       service: "twiggy-genie",
       restaurants: restaurants.n,
       dishes: dishes.n,
-      groq: Boolean(process.env.GROQ_API_KEY),
+      gemini: geminiEnabled(),
+      model: geminiEnabled() ? geminiModelId() : "deterministic-planner-fallback",
     });
   } catch (error) {
     return errorResponse(error);

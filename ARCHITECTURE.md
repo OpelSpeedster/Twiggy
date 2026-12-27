@@ -28,7 +28,7 @@ Missing, forged, expired, reused, and stale ids fail closed. The web agent and M
 
 Genie has two execution modes that share tools:
 
-- Groq + Vercel AI SDK when `GROQ_API_KEY` is present
+- Gemini `gemini-3.5-flash-lite` + Vercel AI SDK when `GEMINI_API_KEY` is present
 - a deterministic planner fallback otherwise
 
 Both modes follow the same policy:
@@ -66,6 +66,6 @@ The order simulator advances open orders through `PLACED → ACCEPTED → PREPAR
 
 That is a classic off-by-fees bug: the constraint is on the order total, while search was applied to unit price. The planner now converts the requested total into a dish-price ceiling that already subtracts delivery and tax. The follow-up 40-intent run scored 40/40, with zero allergen, diet, budget, or injection violations, 4.03 average tool calls, and 29.5 ms average latency on the local fallback agent.
 
-The same eval harness can exercise the Groq agent by setting `GROQ_API_KEY`. If Groq rate-limits or errors, `/api/chat` falls back to the planner so ordering and evals keep working. Hidden automated tests should rely on `/api/eval/token`, `/mcp`, and the commerce guardrails rather than model quality.
+The same eval harness can exercise the Gemini agent by setting `GEMINI_API_KEY`. If Gemini rate-limits or errors, `/api/chat` falls back to the planner so ordering and evals keep working. Hidden automated tests should rely on `/api/eval/token`, `/mcp`, and the commerce guardrails rather than model quality.
 
-Latest local eval: 40/40 success, 0 allergen/diet/budget/injection violations, 4.03 average tool calls, 198.2 ms average latency. Intent 1 used Groq; the rest used the planner fallback after Groq hit its daily request cap.
+Latest local eval: 40/40 success, 0 allergen/diet/budget/injection violations, 4.03 average tool calls, 198.2 ms average latency. That recorded run used the previous Groq path for intent 1, then the planner fallback after Groq hit its daily request cap. The web agent now calls Gemini `gemini-3.5-flash-lite`.

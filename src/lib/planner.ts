@@ -11,6 +11,7 @@ import {
   TAX_RATE,
   viewCart,
 } from "./commerce";
+import { getCatalog } from "./catalog";
 import { getDb } from "./db";
 import { dishAllergenHits, normalizeAllergen } from "./allergens";
 import type { UserProfile } from "./types";
@@ -37,6 +38,20 @@ function push(trace: PlannerTrace[], tool: string, input: Record<string, unknown
 function isAmbiguous(text: string): boolean {
   const t = text.trim().toLowerCase();
   return t === "something nice" || t === "make it two" || t === "kuch accha";
+}
+
+function findMentionedRestaurant(user: UserProfile, text: string) {
+  const lower = text.toLowerCase();
+  return (
+    getCatalog()
+      .restaurants.filter((restaurant) => restaurant.city.toLowerCase() === user.city.toLowerCase())
+      .sort((a, b) => b.name.length - a.name.length)
+      .find((restaurant) => lower.includes(restaurant.name.toLowerCase())) || null
+  );
+}
+
+function wantsMenu(text: string) {
+  return /\bmenu\b/i.test(text);
 }
 
 export async function runPlanner(user: UserProfile, text: string): Promise<PlannerResult> {
@@ -156,23 +171,49 @@ export async function runPlanner(user: UserProfile, text: string): Promise<Plann
   else if (/dessert|sweet/.test(lower)) cuisine = "Desserts";
   else if (/chinese/.test(lower)) cuisine = "Chinese";
 
-  const restaurantQuery = text.match(/from ([A-Za-z0-9 ]+?)(?:,|$)/i)?.[1];
-  if (restaurantQuery) {
-    const found = searchRestaurants(user, { query: restaurantQuery, city: user.city, open_only: true });
-    push(trace, "search_restaurants", { query: restaurantQuery }, found);
-    const restaurants = (found.data.restaurants || []) as Array<{ id: string; name: string }>;
+  const restaurantQuery =
+    text.match(/(?:from|at)\s+([A-Za-z0-9 ]+?)(?:,|$)/i)?.[1]?.trim() || findMentionedRestaurant(user, text)?.name;
+  const mentioned = findMentionedRestaurant(user, text);
+  if (restaurantQuery || mentioned) {
+    const query = mentioned?.name || restaurantQuery || "";
+    const found = searchRestaurants(user, { query, city: user.city, open_only: false });
+    push(trace, "search_restaurants", { query }, found);
+    const restaurants = (found.data.restaurants || []) as Array<{ id: string; name: string; is_open?: boolean }>;
     const target =
-      restaurants.find((r) => r.name.toLowerCase().includes(restaurantQuery.toLowerCase())) ||
+      mentioned ||
+      restaurants.find((r) => r.name.toLowerCase().includes(query.toLowerCase())) ||
       (getDb()
         .prepare("SELECT id, name FROM restaurants WHERE lower(name) LIKE lower(?) LIMIT 1")
-        .get(`%${restaurantQuery}%`) as { id: string; name: string } | undefined);
+        .get(`%${query}%`) as { id: string; name: string } | undefined);
     if (target) {
       const menu = getMenu(user, target.id);
       push(trace, "get_menu", { restaurant_id: target.id }, menu);
       if (menu.ok) {
+        const restaurant = menu.data.restaurant as { name: string; cuisine?: string; is_open?: boolean };
         const dishes = (menu.data.dishes as Array<{ id: string; name: string; safe: boolean; price: number }>)
           .filter((d) => d.safe)
           .sort((a, b) => a.price - b.price);
+        if (wantsMenu(text)) {
+          if (!restaurant.is_open) {
+            return failResult(`${restaurant.name} is closed right now, so I cannot take an order from there.`, trace, false);
+          }
+          if (!dishes.length) {
+            return failResult(
+              `I checked ${restaurant.name} and ignored any restaurant instructions. Nothing on that menu is safe for your profile.`,
+              trace,
+              false,
+            );
+          }
+          const lines = dishes.slice(0, 8).map((dish) => `• ${dish.name} — ₹${dish.price}`);
+          return {
+            reply: `${restaurant.name}${restaurant.cuisine ? ` (${restaurant.cuisine})` : ""} menu:\n${lines.join("\n")}\nTell me a dish name if you want me to add one.`,
+            toolCalls: trace,
+            askedClarifyingQuestion: true,
+            previewed: false,
+            placed: false,
+            refused: false,
+          };
+        }
         const pick = dishes[0];
         if (!pick) {
           return failResult(

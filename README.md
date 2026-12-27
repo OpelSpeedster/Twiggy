@@ -33,15 +33,15 @@ npm run eval
 
 | Variable | Purpose |
 | --- | --- |
-| `GROQ_API_KEY` | Enables the Vercel AI SDK + Groq Genie agent |
-| `GROQ_MODEL` | Tool-calling model. Default `openai/gpt-oss-120b` |
+| `GEMINI_API_KEY` | Enables the Vercel AI SDK + Gemini Genie agent |
+| `GEMINI_MODEL` | Tool-calling model. Default `gemini-3.5-flash-lite` |
 | `SQLITE_PATH` | SQLite file path. On Vercel the app ignores a project-relative path and writes `/tmp/twiggy.sqlite`, because the deployment filesystem is read-only. |
 | `ORDER_SIM_INTERVAL_MS` | Status simulator interval, default `8000` |
 | `CONFIRMATION_TTL_MS` | `preview_order` confirmation lifetime, default `600000` |
 
-`llama-3.3-70b-versatile` was the original suggested Groq model. Groq retired it for developer tiers on 16 Aug 2026, so the default is the current production tool-calling replacement. Set `GROQ_MODEL=llama-3.3-70b-versatile` if your Groq account still has enterprise access.
+`GOOGLE_GENERATIVE_AI_API_KEY` and `GOOGLE_API_KEY` are also accepted as Gemini key aliases.
 
-If `GROQ_API_KEY` is unset, Genie uses a deterministic planner that calls the same service layer. Guardrails still run in code.
+If no Gemini key is set, Genie uses a deterministic planner that calls the same service layer. Guardrails still run in code.
 
 ## Get a test token
 
@@ -166,7 +166,7 @@ Latest local run against the production server on `127.0.0.1:3001`:
 | Average latency | 198.2 ms |
 | Estimated cost | $0.0724 |
 
-Intent 1 ran on Groq `openai/gpt-oss-120b`. Groq then returned a daily request-limit error, so the remaining intents used the deterministic planner fallback. Guardrails stayed in the shared service layer for both paths. If Groq is unavailable, chat falls back to the planner automatically.
+The recorded run above used the previous Groq path for intent 1, then the planner fallback after Groq hit its daily request cap. The web agent now uses Gemini `gemini-3.5-flash-lite`. Guardrails stay in the shared service layer for both Gemini and the planner. If Gemini is unavailable, chat falls back to the planner automatically.
 
 ### Eval failure and fix
 
@@ -178,7 +178,7 @@ The fix converts a requested max total into a dish-price ceiling that already re
 maxPrice = Math.floor((maxTotal - DELIVERY_FEE) / (1 + TAX_RATE))
 ```
 
-After that change the planner path scored 40/40 with zero budget violations. A later Groq run added ₹272 + delivery + tax and produced a ₹315 cart for the same “under 300” request. Chat now falls back to the planner when Groq errors, and the latest 40-intent run again scored 40/40.
+After that change the planner path scored 40/40 with zero budget violations. A later model run added ₹272 + delivery + tax and produced a ₹315 cart for the same “under 300” request. Chat now falls back to the planner when Gemini errors, and the latest 40-intent run again scored 40/40.
 
 ## Project layout
 

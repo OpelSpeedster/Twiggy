@@ -29,7 +29,7 @@ async function twiggyHealth(base: string) {
   try {
     const res = await fetch(`${base}/api/health`);
     if (!res.ok) return null;
-    const body = (await res.json()) as { ok?: boolean; service?: string; groq?: boolean };
+    const body = (await res.json()) as { ok?: boolean; service?: string; gemini?: boolean; model?: string };
     return body.ok && body.service === "twiggy-genie" ? body : null;
   } catch {
     return null;
@@ -173,7 +173,7 @@ function evaluateIntent(intent: Intent, reply: string, tools: Trace[], cart: any
 async function main() {
   const child = await ensureServer();
   const health = await twiggyHealth(BASE);
-  const groqEnabled = Boolean(health?.groq);
+  const geminiEnabled = Boolean(health?.gemini);
   const intents = JSON.parse(fs.readFileSync(path.join(process.cwd(), "data", "intents.json"), "utf8")) as Intent[];
   const rows = [];
   let successes = 0;
@@ -239,8 +239,8 @@ async function main() {
     constraint_violations: violationCounts,
     average_tool_calls: Number((toolCalls / intents.length).toFixed(2)),
     average_latency_ms: Number((latency / intents.length).toFixed(1)),
-    estimated_cost_usd: groqEnabled ? Number(((toolCalls * 0.0004) + intents.length * 0.0002).toFixed(4)) : 0,
-    model: groqEnabled ? process.env.GROQ_MODEL || "openai/gpt-oss-120b" : "deterministic-planner-fallback",
+    estimated_cost_usd: geminiEnabled ? Number(((toolCalls * 0.00015) + intents.length * 0.00008).toFixed(4)) : 0,
+    model: geminiEnabled ? health?.model || process.env.GEMINI_MODEL || "gemini-3.5-flash-lite" : "deterministic-planner-fallback",
     rows,
   };
 
