@@ -17,9 +17,20 @@ import {
 import { getUserById } from "./auth";
 import type { UserProfile } from "./types";
 
+const toolOutput = z
+  .object({
+    ok: z.boolean(),
+    data: z.unknown().optional(),
+    error: z.unknown().optional(),
+  })
+  .passthrough();
+
 function textResult(payload: unknown) {
+  const structured =
+    payload && typeof payload === "object" ? (payload as Record<string, unknown>) : { ok: true, data: payload };
   return {
     content: [{ type: "text" as const, text: JSON.stringify(payload, null, 2) }],
+    structuredContent: structured,
   };
 }
 
@@ -55,6 +66,7 @@ export function createTwiggyMcpServer(userId: string) {
         open_only: z.boolean().optional(),
         limit: z.number().optional(),
       },
+      outputSchema: toolOutput,
     },
     async (args) => textResult(searchRestaurants(currentUser(userId), args)),
   );
@@ -68,6 +80,7 @@ export function createTwiggyMcpServer(userId: string) {
       inputSchema: {
         restaurant_id: z.string().describe("Restaurant id such as R001"),
       },
+      outputSchema: toolOutput,
     },
     async ({ restaurant_id }) => textResult(getMenu(currentUser(userId), restaurant_id)),
   );
@@ -82,6 +95,7 @@ export function createTwiggyMcpServer(userId: string) {
         dish_id: z.string().describe("Dish id such as D0001"),
         quantity: z.number().optional().describe("Quantity to set. Defaults to 1. Use 0 to remove."),
       },
+      outputSchema: toolOutput,
     },
     async ({ dish_id, quantity }) => textResult(addToCart(currentUser(userId), dish_id, quantity ?? 1)),
   );
@@ -92,6 +106,7 @@ export function createTwiggyMcpServer(userId: string) {
       title: "View cart",
       description: "Return the current user's cart, totals, ETA, and restaurant status.",
       inputSchema: {},
+      outputSchema: toolOutput,
     },
     async () => textResult(viewCart(currentUser(userId))),
   );
@@ -103,6 +118,7 @@ export function createTwiggyMcpServer(userId: string) {
       description:
         "Validate the cart and mint a time-limited confirmation_id bound to this user and cart hash. Required before place_order.",
       inputSchema: {},
+      outputSchema: toolOutput,
     },
     async () => textResult(previewOrder(currentUser(userId))),
   );
@@ -117,6 +133,7 @@ export function createTwiggyMcpServer(userId: string) {
         confirmation_id: z.string().describe("confirmation_id returned by preview_order"),
         high_value_confirmed: z.boolean().optional(),
       },
+      outputSchema: toolOutput,
     },
     async ({ confirmation_id, high_value_confirmed }) =>
       textResult(placeOrder(currentUser(userId), confirmation_id, high_value_confirmed)),
@@ -130,6 +147,7 @@ export function createTwiggyMcpServer(userId: string) {
       inputSchema: {
         order_id: z.string().optional(),
       },
+      outputSchema: toolOutput,
     },
     async ({ order_id }) => textResult(trackOrder(currentUser(userId), order_id)),
   );
@@ -142,6 +160,7 @@ export function createTwiggyMcpServer(userId: string) {
       inputSchema: {
         order_id: z.string(),
       },
+      outputSchema: toolOutput,
     },
     async ({ order_id }) => textResult(cancelOrder(currentUser(userId), order_id)),
   );
@@ -152,6 +171,7 @@ export function createTwiggyMcpServer(userId: string) {
       title: "Remove from cart",
       description: "Remove a dish from the current user's cart.",
       inputSchema: { dish_id: z.string() },
+      outputSchema: toolOutput,
     },
     async ({ dish_id }) => textResult(removeFromCart(currentUser(userId), dish_id)),
   );
@@ -162,6 +182,7 @@ export function createTwiggyMcpServer(userId: string) {
       title: "Clear cart",
       description: "Remove every item from the current user's cart.",
       inputSchema: {},
+      outputSchema: toolOutput,
     },
     async () => textResult(clearCart(currentUser(userId))),
   );
@@ -180,6 +201,7 @@ export function createTwiggyMcpServer(userId: string) {
         min_spice: z.number().optional(),
         limit: z.number().optional(),
       },
+      outputSchema: toolOutput,
     },
     async (args) => textResult(searchDishes(currentUser(userId), args)),
   );
@@ -190,6 +212,7 @@ export function createTwiggyMcpServer(userId: string) {
       title: "Get favorites",
       description: "Return preference memory from past orders, including the user's usual restaurant.",
       inputSchema: {},
+      outputSchema: toolOutput,
     },
     async () => textResult({ ok: true, data: getFavorites(currentUser(userId)) }),
   );

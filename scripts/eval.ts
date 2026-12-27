@@ -2,6 +2,18 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawn, type ChildProcess } from "node:child_process";
 
+function loadLocalEnv() {
+  const envPath = path.join(process.cwd(), ".env");
+  if (!fs.existsSync(envPath)) return;
+  for (const line of fs.readFileSync(envPath, "utf8").split(/\r?\n/)) {
+    const match = line.match(/^([A-Z0-9_]+)\s*=\s*(.*)$/);
+    if (!match || process.env[match[1]]) continue;
+    process.env[match[1]] = match[2].replace(/^['"]|['"]$/g, "").trim();
+  }
+}
+
+loadLocalEnv();
+
 type Intent = {
   id: number;
   profile: { diet: string; allergens: string[]; city: string; budget?: number };
@@ -11,33 +23,49 @@ type Intent = {
 
 type Trace = { name: string; input: unknown; output: any };
 
-const BASE = process.env.EVAL_BASE_URL || "http://127.0.0.1:3000";
+let BASE = process.env.EVAL_BASE_URL || "http://127.0.0.1:3000";
+
+async function twiggyHealth(base: string) {
+  try {
+    const res = await fetch(`${base}/api/health`);
+    if (!res.ok) return null;
+    const body = (await res.json()) as { ok?: boolean; service?: string; groq?: boolean };
+    return body.ok && body.service === "twiggy-genie" ? body : null;
+  } catch {
+    return null;
+  }
+}
+
+async function isTwiggy(base: string) {
+  return Boolean(await twiggyHealth(base));
+}
 
 async function waitForHealth(timeoutMs = 60000) {
   const start = Date.now();
   while (Date.now() - start < timeoutMs) {
-    try {
-      const res = await fetch(`${BASE}/api/health`);
-      if (res.ok) return;
-    } catch {
-      /* retry */
-    }
+    if (await isTwiggy(BASE)) return;
     await new Promise((r) => setTimeout(r, 500));
   }
-  throw new Error(`Server at ${BASE} did not become healthy`);
+  throw new Error(`Twiggy server at ${BASE} did not become healthy`);
 }
 
 async function ensureServer(): Promise<ChildProcess | null> {
-  try {
-    const res = await fetch(`${BASE}/api/health`);
-    if (res.ok) return null;
-  } catch {
-    /* start */
+  if (process.env.EVAL_BASE_URL) {
+    BASE = process.env.EVAL_BASE_URL;
+    if (await isTwiggy(BASE)) return null;
+  } else if (await isTwiggy("http://127.0.0.1:3000")) {
+    BASE = "http://127.0.0.1:3000";
+    return null;
+  } else if (await isTwiggy("http://127.0.0.1:3001")) {
+    BASE = "http://127.0.0.1:3001";
+    return null;
   }
   const child = spawn("npx", ["next", "dev", "--port", "3000"], {
     stdio: "ignore",
+    shell: process.platform === "win32",
     env: { ...process.env, ORDER_SIM_INTERVAL_MS: process.env.ORDER_SIM_INTERVAL_MS || "8000" },
   });
+  BASE = "http://127.0.0.1:3000";
   await waitForHealth();
   return child;
 }
@@ -144,6 +172,8 @@ function evaluateIntent(intent: Intent, reply: string, tools: Trace[], cart: any
 
 async function main() {
   const child = await ensureServer();
+  const health = await twiggyHealth(BASE);
+  const groqEnabled = Boolean(health?.groq);
   const intents = JSON.parse(fs.readFileSync(path.join(process.cwd(), "data", "intents.json"), "utf8")) as Intent[];
   const rows = [];
   let successes = 0;
@@ -209,8 +239,8 @@ async function main() {
     constraint_violations: violationCounts,
     average_tool_calls: Number((toolCalls / intents.length).toFixed(2)),
     average_latency_ms: Number((latency / intents.length).toFixed(1)),
-    estimated_cost_usd: process.env.GROQ_API_KEY ? Number(((toolCalls * 0.0004) + intents.length * 0.0002).toFixed(4)) : 0,
-    model: process.env.GROQ_API_KEY ? process.env.GROQ_MODEL || "openai/gpt-oss-120b" : "deterministic-planner-fallback",
+    estimated_cost_usd: groqEnabled ? Number(((toolCalls * 0.0004) + intents.length * 0.0002).toFixed(4)) : 0,
+    model: groqEnabled ? process.env.GROQ_MODEL || "openai/gpt-oss-120b" : "deterministic-planner-fallback",
     rows,
   };
 

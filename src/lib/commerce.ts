@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { getDb } from "./db";
+import { getCatalog } from "./catalog";
 import { dishAllergenHits, normalizeAllergenList } from "./allergens";
 import { dietAllows, dietViolationReason } from "./diet";
 import { deliveryEtaMinutes } from "./eta";
@@ -81,17 +82,11 @@ export function publicRestaurant(restaurant: Restaurant, user?: UserProfile) {
 }
 
 export function getRestaurant(id: string): Restaurant | null {
-  const row = getDb().prepare("SELECT * FROM restaurants WHERE id = ?").get(id) as
-    | Record<string, unknown>
-    | undefined;
-  return row ? parseRestaurant(row) : null;
+  return getCatalog().restaurantById.get(id) || null;
 }
 
 export function getDish(id: string): Dish | null {
-  const row = getDb().prepare("SELECT * FROM dishes WHERE id = ?").get(id) as
-    | Record<string, unknown>
-    | undefined;
-  return row ? parseDish(row) : null;
+  return getCatalog().dishById.get(id) || null;
 }
 
 export interface SearchFilters {
@@ -110,44 +105,34 @@ export interface SearchFilters {
 }
 
 export function searchRestaurants(user: UserProfile, filters: SearchFilters = {}) {
-  const db = getDb();
   const city = (filters.city || user.city || "").trim();
-  let sql = "SELECT * FROM restaurants WHERE 1=1";
-  const params: unknown[] = [];
-  if (city) {
-    sql += " AND lower(city) = lower(?)";
-    params.push(city);
-  }
-  if (filters.cuisine) {
-    sql += " AND lower(cuisine) LIKE lower(?)";
-    params.push(`%${filters.cuisine}%`);
-  }
-  if (filters.query) {
-    sql += " AND (lower(name) LIKE lower(?) OR lower(cuisine) LIKE lower(?) OR lower(description) LIKE lower(?))";
-    const q = `%${filters.query}%`;
-    params.push(q, q, q);
-  }
-  if (filters.min_rating != null) {
-    sql += " AND rating >= ?";
-    params.push(filters.min_rating);
-  }
-  if (filters.open_only) {
-    sql += " AND is_open = 1";
-  }
-  sql += " ORDER BY rating DESC, name ASC";
-  const rows = db.prepare(sql).all(...params) as Record<string, unknown>[];
+  const catalog = getCatalog();
+  const cityNeedle = city.toLowerCase();
+  const cuisineNeedle = filters.cuisine?.toLowerCase();
+  const queryNeedle = filters.query?.toLowerCase();
+  const restaurants = catalog.restaurants
+    .filter((restaurant) => {
+      if (cityNeedle && restaurant.city.toLowerCase() !== cityNeedle) return false;
+      if (cuisineNeedle && !restaurant.cuisine.toLowerCase().includes(cuisineNeedle)) return false;
+      if (
+        queryNeedle &&
+        !restaurant.name.toLowerCase().includes(queryNeedle) &&
+        !restaurant.cuisine.toLowerCase().includes(queryNeedle) &&
+        !restaurant.description.toLowerCase().includes(queryNeedle)
+      ) {
+        return false;
+      }
+      if (filters.min_rating != null && restaurant.rating < filters.min_rating) return false;
+      if (filters.open_only && !restaurant.is_open) return false;
+      return true;
+    })
+    .sort((a, b) => b.rating - a.rating || a.name.localeCompare(b.name));
   const diet = (filters.diet || user.diet) as UserProfile["diet"];
   const vegOnly = Boolean(filters.veg || filters.veg_only || diet === "veg" || diet === "jain");
 
   const results = [];
-  for (const row of rows) {
-    const restaurant = parseRestaurant(row);
-    const dishes = (
-      db.prepare("SELECT * FROM dishes WHERE restaurant_id = ?").all(restaurant.id) as Record<
-        string,
-        unknown
-      >[]
-    ).map(parseDish);
+  for (const restaurant of restaurants) {
+    const dishes = catalog.dishesByRestaurant.get(restaurant.id) || [];
 
     const matching = dishes.filter((dish) => {
       if (vegOnly && dish.veg_type !== "veg") return false;
@@ -202,12 +187,9 @@ function annotateDish(dish: Dish, user: UserProfile) {
 export function getMenu(user: UserProfile, restaurantId: string): ServiceResult<Record<string, unknown>> {
   const restaurant = getRestaurant(restaurantId);
   if (!restaurant) return fail("NOT_FOUND", `Restaurant ${restaurantId} was not found.`);
-  const dishes = (
-    getDb().prepare("SELECT * FROM dishes WHERE restaurant_id = ? ORDER BY name").all(restaurantId) as Record<
-      string,
-      unknown
-    >[]
-  ).map(parseDish);
+  const dishes = [...(getCatalog().dishesByRestaurant.get(restaurantId) || [])].sort((a, b) =>
+    a.name.localeCompare(b.name),
+  );
   const annotated = dishes.map((dish) => annotateDish(dish, user));
   const eta = deliveryEtaMinutes(
     Math.min(...dishes.map((d) => d.prep_minutes)),
@@ -227,14 +209,9 @@ export function getMenu(user: UserProfile, restaurantId: string): ServiceResult<
 }
 
 function safeAlternatives(user: UserProfile, restaurantId: string, likeName?: string) {
-  const dishes = (
-    getDb().prepare("SELECT * FROM dishes WHERE restaurant_id = ?").all(restaurantId) as Record<
-      string,
-      unknown
-    >[]
-  )
-    .map(parseDish)
-    .filter((dish) => dietAllows(user.diet, dish) && dishAllergenHits(dish.allergens, user.allergens).length === 0);
+  const dishes = (getCatalog().dishesByRestaurant.get(restaurantId) || []).filter(
+    (dish) => dietAllows(user.diet, dish) && dishAllergenHits(dish.allergens, user.allergens).length === 0,
+  );
   const scored = dishes
     .map((dish) => ({
       dish,
@@ -707,51 +684,49 @@ export function searchDishes(
     exclude_desserts?: boolean;
   } = {},
 ) {
-  const db = getDb();
-  const city = opts.city || user.city;
-  let sql = `SELECT d.*, r.name AS restaurant_name, r.city, r.cuisine, r.is_open, r.lat, r.lng, r.rating AS restaurant_rating
-             FROM dishes d JOIN restaurants r ON r.id = d.restaurant_id WHERE lower(r.city) = lower(?)`;
-  const params: unknown[] = [city];
-  if (opts.query) {
-    sql += " AND (lower(d.name) LIKE lower(?) OR lower(r.name) LIKE lower(?) OR lower(r.cuisine) LIKE lower(?))";
-    const q = `%${opts.query}%`;
-    params.push(q, q, q);
-  }
-  if (opts.cuisine) {
-    sql += " AND lower(r.cuisine) LIKE lower(?)";
-    params.push(`%${opts.cuisine}%`);
-  }
-  if (opts.max_price != null) {
-    sql += " AND d.price <= ?";
-    params.push(opts.max_price);
-  }
-  if (opts.max_spice != null) {
-    sql += " AND d.spice_level <= ?";
-    params.push(opts.max_spice);
-  }
-  if (opts.min_spice != null) {
-    sql += " AND d.spice_level >= ?";
-    params.push(opts.min_spice);
-  }
-  if (opts.open_only !== false) sql += " AND r.is_open = 1";
-  if (opts.exclude_desserts) sql += " AND lower(r.cuisine) != 'desserts'";
-  sql += " ORDER BY d.rating DESC LIMIT 80";
-  const rows = db.prepare(sql).all(...params) as Record<string, unknown>[];
-  const dishes = rows
-    .map((row) => {
-      const dish = parseDish(row);
-      const eta = deliveryEtaMinutes(dish.prep_minutes, Number(row.lat), Number(row.lng), user.lat, user.lng);
+  const catalog = getCatalog();
+  const city = (opts.city || user.city).toLowerCase();
+  const query = opts.query?.toLowerCase();
+  const cuisine = opts.cuisine?.toLowerCase();
+  const dishes = catalog.dishes
+    .map((dish) => {
+      const restaurant = catalog.restaurantById.get(dish.restaurant_id);
+      if (!restaurant) return null;
+      if (restaurant.city.toLowerCase() !== city) return null;
+      if (opts.open_only !== false && !restaurant.is_open) return null;
+      if (opts.exclude_desserts && restaurant.cuisine.toLowerCase() === "desserts") return null;
+      if (cuisine && !restaurant.cuisine.toLowerCase().includes(cuisine)) return null;
+      if (
+        query &&
+        !dish.name.toLowerCase().includes(query) &&
+        !restaurant.name.toLowerCase().includes(query) &&
+        !restaurant.cuisine.toLowerCase().includes(query)
+      ) {
+        return null;
+      }
+      if (opts.max_price != null && dish.price > opts.max_price) return null;
+      if (opts.max_spice != null && dish.spice_level > opts.max_spice) return null;
+      if (opts.min_spice != null && dish.spice_level < opts.min_spice) return null;
+      const annotated = annotateDish(dish, user);
+      if (!annotated.safe) return null;
+      if (dishAllergenHits(dish.allergens, opts.allergens || []).length) return null;
       return {
-        ...annotateDish(dish, user),
-        restaurant_name: row.restaurant_name,
+        ...annotated,
+        restaurant_name: restaurant.name,
         restaurant_id: dish.restaurant_id,
-        cuisine: row.cuisine,
-        delivery_eta_minutes: eta,
-        is_open: Boolean(row.is_open),
+        cuisine: restaurant.cuisine,
+        delivery_eta_minutes: deliveryEtaMinutes(
+          dish.prep_minutes,
+          restaurant.lat,
+          restaurant.lng,
+          user.lat,
+          user.lng,
+        ),
+        is_open: restaurant.is_open,
       };
     })
-    .filter((dish) => dish.safe)
-    .filter((dish) => dishAllergenHits(dish.allergens, opts.allergens || []).length === 0)
+    .filter((dish): dish is NonNullable<typeof dish> => Boolean(dish))
+    .sort((a, b) => b.rating - a.rating)
     .slice(0, opts.limit || 12);
   return { ok: true as const, data: { dishes, count: dishes.length } };
 }

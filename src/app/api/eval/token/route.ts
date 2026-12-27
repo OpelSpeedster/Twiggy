@@ -2,6 +2,7 @@ import { createEvalUser } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { errorResponse, json } from "@/lib/http";
 import { startOrderSimulator } from "@/lib/simulator";
+import { assertRateLimit, readJsonBody } from "@/lib/security";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -10,7 +11,8 @@ export async function POST(request: Request) {
   try {
     getDb();
     startOrderSimulator();
-    const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+    assertRateLimit(request, "eval-token", 180);
+    const body = await readJsonBody<Record<string, unknown>>(request, 8192);
     const { user, token } = await createEvalUser({
       diet: typeof body.diet === "string" ? body.diet : undefined,
       allergens: body.allergens,

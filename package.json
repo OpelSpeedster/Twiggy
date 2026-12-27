@@ -16,25 +16,25 @@
     "node": ">=20"
   },
   "dependencies": {
-    "@ai-sdk/groq": "^2.0.66",
-    "@ai-sdk/react": "^2.0.306",
+    "@ai-sdk/groq": "^4.0.102",
+    "@ai-sdk/react": "^4.0.216",
     "@modelcontextprotocol/sdk": "^1.32.3",
-    "ai": "^5.0.303",
+    "ai": "^7.1.20",
     "bcryptjs": "^3.0.3",
     "better-sqlite3": "^13.2.0",
-    "next": "^15.5.31",
+    "next": "^16.5.3",
     "react": "^19.2.1",
     "react-dom": "^19.2.1",
-    "zod": "^3.25.76"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/bcryptjs": "^2.4.6",
     "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^22.18.1",
-    "@types/react": "^19.2.2",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.2.2",
     "tsx": "^4.23.16",
     "typescript": "^5.9.2",
-    "vitest": "^3.2.4"
+    "vitest": "^5.1.2"
   }
 }

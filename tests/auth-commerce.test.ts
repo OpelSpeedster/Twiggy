@@ -12,6 +12,7 @@ import {
 } from "../src/lib/commerce";
 import { getDb } from "../src/lib/db";
 import { POST as evalToken } from "../src/app/api/eval/token/route";
+import { POST as loginRoute } from "../src/app/api/auth/login/route";
 import { deliveryEtaMinutes } from "../src/lib/eta";
 import { sanitizeRestaurantDescription } from "../src/lib/sanitize";
 import { dishAllergenHits } from "../src/lib/allergens";
@@ -19,9 +20,9 @@ import { makeUser } from "./helpers";
 
 describe("auth and isolation", () => {
   it("signs up, logs in, and isolates carts", async () => {
-    const a = await signup({ email: `a-${Date.now()}@t.local`, password: "secret1", city: "Bengaluru" });
-    const b = await signup({ email: `b-${Date.now()}@t.local`, password: "secret1", city: "Mumbai" });
-    const logged = await login(a.user.email, "secret1");
+    const a = await signup({ email: `a-${Date.now()}@t.local`, password: "secret123", city: "Bengaluru" });
+    const b = await signup({ email: `b-${Date.now()}@t.local`, password: "secret123", city: "Mumbai" });
+    const logged = await login(a.user.email, "secret123");
     expect(userFromToken(logged.token)?.id).toBe(a.user.id);
     expect(addToCart(a.user, "D0001", 1).ok).toBe(true);
     expect(viewCart(b.user).data.items).toHaveLength(0);
@@ -44,6 +45,23 @@ describe("eval token", () => {
     expect(user?.allergens).toContain("peanut");
     expect(user?.city).toBe("Pune");
     expect(user?.lat).toBeCloseTo(18.52, 1);
+  });
+});
+
+describe("session cookies", () => {
+  it("omits Secure on local HTTP so EventSource and cookies still work", async () => {
+    const email = `cookie-${Date.now()}@t.local`;
+    await signup({ email, password: "secret123", city: "Bengaluru" });
+    const res = await loginRoute(
+      new Request("http://127.0.0.1:3000/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password: "secret123" }),
+      }),
+    );
+    const cookie = res.headers.get("set-cookie") || "";
+    expect(cookie).toContain("HttpOnly");
+    expect(cookie).not.toContain("Secure");
   });
 });
 

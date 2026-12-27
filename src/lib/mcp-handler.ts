@@ -3,6 +3,7 @@ import { readBearer, userFromToken } from "./auth";
 import { getDb } from "./db";
 import { createTwiggyMcpServer } from "./mcp-server";
 import { startOrderSimulator } from "./simulator";
+import { assertRateLimit } from "./security";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -25,6 +26,12 @@ export function mcpOptions() {
 export async function handleMcpRequest(request: Request): Promise<Response> {
   getDb();
   startOrderSimulator();
+  try {
+    assertRateLimit(request, "mcp", 600);
+  } catch (error) {
+    const err = error as { status?: number; message?: string };
+    return withCors(Response.json({ error: err.message }, { status: err.status || 429 }));
+  }
   const token = readBearer(request);
   const user = userFromToken(token);
   if (!user) {

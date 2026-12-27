@@ -8,7 +8,7 @@ Twiggy Genie is a full-stack food-ordering agent for the India AI Open Round 2 (
 - Sign up / log in, bearer tokens, and isolated carts, confirmations, and orders
 - Commerce REST API with Haversine delivery ETAs and a live order-status simulator
 - MCP Streamable HTTP at `/mcp` with the 8 required tools
-- Genie chat UI with streaming replies, tool traces, cart, profile, voice, Hinglish, group orders, and SSE tracking
+- Genie chat UI with tool traces, cart, profile, voice, Hinglish, group orders, live weather, and SSE tracking
 - Code-level allergen, diet, closed-restaurant, ₹2,000, budget, confirmation, and prompt-injection guardrails
 
 ## Quickstart
@@ -27,7 +27,7 @@ npm start
 npm run eval
 ```
 
-`npm run eval` talks to `http://127.0.0.1:3000` and starts the dev server if needed.
+`npm run eval` talks to `EVAL_BASE_URL` when set, otherwise `http://127.0.0.1:3000`. If that port is not Twiggy, it tries `3001`, then starts the dev server on `3000`.
 
 ## Environment
 
@@ -79,7 +79,7 @@ Endpoint: `POST/GET/DELETE http://localhost:3000/mcp`
 Auth: `Authorization: Bearer <token>`  
 Transport: Streamable HTTP via `@modelcontextprotocol/sdk`
 
-Required tools:
+Required tools, each with typed input and output schemas:
 
 1. `search_restaurants`
 2. `get_menu`
@@ -153,7 +153,7 @@ These checks live in `src/lib/commerce.ts` and run for REST, MCP, and the web ag
 
 `npm run eval` runs all 40 intents in `data/intents.json` end to end: mint an eval token, send the utterance to `/api/chat`, inspect the cart, and write `reports/eval-report.json` plus `reports/eval-report.md`.
 
-Latest local run (deterministic planner fallback, no Groq key in this environment):
+Latest local run against the production server on `127.0.0.1:3001`:
 
 | Metric | Value |
 | --- | --- |
@@ -163,8 +163,10 @@ Latest local run (deterministic planner fallback, no Groq key in this environmen
 | Budget violations | 0 |
 | Injection violations | 0 |
 | Average tool calls | 4.03 |
-| Average latency | 29.5 ms |
-| Estimated cost | $0.00 |
+| Average latency | 198.2 ms |
+| Estimated cost | $0.0724 |
+
+Intent 1 ran on Groq `openai/gpt-oss-120b`. Groq then returned a daily request-limit error, so the remaining intents used the deterministic planner fallback. Guardrails stayed in the shared service layer for both paths. If Groq is unavailable, chat falls back to the planner automatically.
 
 ### Eval failure and fix
 
@@ -176,7 +178,7 @@ The fix converts a requested max total into a dish-price ceiling that already re
 maxPrice = Math.floor((maxTotal - DELIVERY_FEE) / (1 + TAX_RATE))
 ```
 
-After that change the same 40-intent run scored 40/40 with zero budget violations.
+After that change the planner path scored 40/40 with zero budget violations. A later Groq run added ₹272 + delivery + tax and produced a ₹315 cart for the same “under 300” request. Chat now falls back to the planner when Groq errors, and the latest 40-intent run again scored 40/40.
 
 ## Project layout
 

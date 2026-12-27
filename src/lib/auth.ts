@@ -4,7 +4,10 @@ import { getDb } from "./db";
 import { coordsForCity, normalizeCity } from "./cities";
 import { normalizeDiet } from "./diet";
 import { normalizeAllergenList } from "./allergens";
+import { isValidEmail } from "./security";
 import type { Diet, UserProfile } from "./types";
+
+const DUMMY_HASH = "$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy";
 
 const TOKEN_TTL_MS = 1000 * 60 * 60 * 24 * 30;
 
@@ -93,6 +96,11 @@ export function readBearer(request: Request): string | null {
   return cookieMatch ? decodeURIComponent(cookieMatch[1]) : null;
 }
 
+export function revokeToken(token: string | null | undefined) {
+  if (!token) return;
+  getDb().prepare("DELETE FROM tokens WHERE token_hash = ?").run(hashToken(token));
+}
+
 export function requireUser(request: Request): UserProfile {
   const user = userFromToken(readBearer(request));
   if (!user) {
@@ -118,11 +126,14 @@ function profileFields(input: EvalProfileInput) {
 }
 
 export async function signup(input: SignupInput): Promise<{ user: UserProfile; token: string }> {
-  const email = input.email.trim().toLowerCase();
-  if (!email || !input.password || input.password.length < 6) {
-    throw Object.assign(new Error("Email and a password of at least 6 characters are required."), {
+  const email = String(input.email || "").trim().toLowerCase();
+  if (!isValidEmail(email) || !input.password || input.password.length < 8) {
+    throw Object.assign(new Error("A valid email and a password of at least 8 characters are required."), {
       status: 400,
     });
+  }
+  if (input.password.length > 128) {
+    throw Object.assign(new Error("Password is too long."), { status: 400 });
   }
   const existing = getDb().prepare("SELECT id FROM users WHERE email = ?").get(email);
   if (existing) {
@@ -161,6 +172,7 @@ export async function login(email: string, password: string): Promise<{ user: Us
     .prepare("SELECT * FROM users WHERE email = ?")
     .get(email.trim().toLowerCase()) as Record<string, unknown> | undefined;
   if (!row) {
+    await bcrypt.compare(password || "invalid", DUMMY_HASH);
     throw Object.assign(new Error("Invalid email or password."), { status: 401 });
   }
   const ok = await bcrypt.compare(password, String(row.password_hash));
@@ -174,7 +186,7 @@ export async function createEvalUser(input: EvalProfileInput): Promise<{ user: U
   const id = crypto.randomUUID();
   const email = `eval-${id}@twiggy.local`;
   const fields = profileFields(input);
-  const password_hash = await bcrypt.hash(crypto.randomBytes(12).toString("hex"), 8);
+  const password_hash = "!eval-user";
   getDb()
     .prepare(
       `INSERT INTO users (id, email, name, password_hash, diet, allergens, city, budget, address, lat, lng, created_at)

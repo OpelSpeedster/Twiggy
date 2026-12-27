@@ -60,7 +60,8 @@ describe("MCP streamable HTTP", () => {
     const init = await initialize(token);
     expect(init.res.status).toBe(200);
     const listed = await mcp(token, { jsonrpc: "2.0", id: 2, method: "tools/list", params: {} });
-    const names = (listed.json.result.tools as Array<{ name: string }>).map((t) => t.name);
+    const tools = listed.json.result.tools as Array<{ name: string; inputSchema?: unknown; outputSchema?: unknown }>;
+    const names = tools.map((t) => t.name);
     for (const required of [
       "search_restaurants",
       "get_menu",
@@ -72,6 +73,9 @@ describe("MCP streamable HTTP", () => {
       "cancel_order",
     ]) {
       expect(names).toContain(required);
+      const tool = tools.find((item) => item.name === required);
+      expect(tool?.inputSchema).toBeTruthy();
+      expect(tool?.outputSchema).toBeTruthy();
     }
 
     const search = await callTool(token, "search_restaurants", { city: "Bengaluru", open_only: true });

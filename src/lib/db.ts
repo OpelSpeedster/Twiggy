@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import Database from "better-sqlite3";
 import { seedIfNeeded } from "./seed";
+import { clearCatalogCache } from "./catalog";
 
 declare global {
   // eslint-disable-next-line no-var
@@ -141,7 +142,9 @@ function migrate(db: Database.Database) {
     );
 
     CREATE INDEX IF NOT EXISTS idx_dishes_restaurant ON dishes(restaurant_id);
+    CREATE INDEX IF NOT EXISTS idx_dishes_name ON dishes(name);
     CREATE INDEX IF NOT EXISTS idx_restaurants_city ON restaurants(city);
+    CREATE INDEX IF NOT EXISTS idx_restaurants_city_open ON restaurants(city, is_open);
     CREATE INDEX IF NOT EXISTS idx_orders_user ON orders(user_id);
     CREATE INDEX IF NOT EXISTS idx_tokens_user ON tokens(user_id);
   `);
@@ -163,4 +166,5 @@ export function resetDbForTests() {
     global.__twiggyDb.close();
     global.__twiggyDb = undefined;
   }
+  clearCatalogCache();
 }
