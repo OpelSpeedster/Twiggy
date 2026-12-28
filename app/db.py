@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
+from app.blob_sync import blob_enabled, download_sqlite, upload_sqlite
 from app.config import data_dir, sqlite_path
 from app.sqlite_db import SqliteDatabase
 
@@ -18,13 +19,17 @@ def get_db() -> SqliteDatabase:
     return _db
 
 
-def reset_client() -> None:
+def close_db() -> None:
     global _db, _catalog, _ready
     if _db is not None:
         _db.close()
     _db = None
     _catalog = None
     _ready = False
+
+
+def reset_client() -> None:
+    close_db()
     path = sqlite_path()
     if path.exists():
         path.unlink()
@@ -83,9 +88,18 @@ def get_catalog() -> dict[str, Any]:
 
 def init_db() -> None:
     global _ready
-    if _ready:
+    if blob_enabled():
+        close_db()
+        download_sqlite(sqlite_path())
+    elif _ready:
         return
     get_db()
     ensure_indexes()
     seed_if_needed()
     _ready = True
+
+
+def persist_db() -> None:
+    if not blob_enabled():
+        return
+    upload_sqlite(sqlite_path())

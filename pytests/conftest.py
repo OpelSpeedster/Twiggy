@@ -4,6 +4,7 @@ from pathlib import Path
 os.environ["SQLITE_PATH"] = str(Path(__file__).resolve().parent / "twiggy_genie_test.db")
 os.environ["TWIGGY_DISABLE_SIMULATOR"] = "1"
 os.environ["TWIGGY_FORCE_PLANNER"] = "1"
+os.environ.pop("VERCEL", None)
 
 import pytest
 from fastapi.testclient import TestClient

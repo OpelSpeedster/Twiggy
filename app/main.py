@@ -36,7 +36,7 @@ from app.commerce import (
     view_cart,
 )
 from app.config import gemini_model
-from app.db import get_db, init_db
+from app.db import get_db, init_db, persist_db
 from app.groups import add_group_item, checkout_group_to_host_cart, create_group, get_group, join_group
 from app.mcp_server import build_mcp_asgi, mcp
 from app.planner import last_user_text
@@ -78,7 +78,12 @@ async def ensure_runtime(request: Request, call_next):
         init_db()
     except Exception as error:
         return JSONResponse({"ok": False, "error": f"Database unavailable: {error}"}, status_code=503)
-    return await call_next(request)
+    response = await call_next(request)
+    try:
+        persist_db()
+    except Exception as error:
+        return JSONResponse({"ok": False, "error": f"Database persist failed: {error}"}, status_code=503)
+    return response
 
 
 def cookie_kwargs() -> dict[str, Any]:

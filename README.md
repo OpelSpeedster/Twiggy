@@ -27,7 +27,7 @@ The production site is [https://twiggyv1.vercel.app](https://twiggyv1.vercel.app
 - `GEMINI_API_KEY` — enables the LangGraph Genie agent
 - `GEMINI_MODEL` — default `gemini-3.5-flash-lite`
 
-Vercel detects the FastAPI app at `app.main:app`. The SQLite file lives in `/tmp/twiggy.db` on Vercel.
+Vercel detects the FastAPI app at `app.main:app`. The SQLite file lives in `/tmp/twiggy.db` and is synced to the private Vercel Blob store so every function instance sees the same users, carts, and orders.
 
 ```bash
 python -m pytest

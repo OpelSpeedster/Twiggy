@@ -204,7 +204,10 @@ async function send(text) {
         messages: history.map((message) => ({ id: message.id, role: message.role, parts: [{ type: "text", text: message.text }] })),
       }),
     });
-    if (!res.ok || !res.body) throw new Error("Chat failed");
+    if (!res.ok || !res.body) {
+      const data = await res.json().catch(() => ({}));
+      throw new Error(data.error?.message || data.error || "Chat failed");
+    }
     const reader = res.body.getReader();
     const decoder = new TextDecoder();
     let buffer = "";
@@ -355,13 +358,24 @@ function bind() {
   document.getElementById("mic").onclick = startVoice;
   document.getElementById("review-btn")?.addEventListener("click", () => send("yes"));
   document.getElementById("diet").onchange = async (event) => {
-    await api("/api/profile", { method: "PATCH", body: JSON.stringify({ diet: event.target.value }) });
-    await refreshSide();
+    const diet = event.target.value;
+    try {
+      const data = await api("/api/profile", { method: "PATCH", body: JSON.stringify({ diet }) });
+      state.user = data.user;
+      await refreshSide();
+    } catch (error) {
+      state.messages = [...state.messages, { id: crypto.randomUUID(), role: "assistant", text: error.message, tools: [] }];
+    }
     render();
   };
   document.getElementById("city").onchange = async (event) => {
-    await api("/api/profile", { method: "PATCH", body: JSON.stringify({ city: event.target.value }) });
-    await refreshSide();
+    try {
+      const data = await api("/api/profile", { method: "PATCH", body: JSON.stringify({ city: event.target.value }) });
+      state.user = data.user;
+      await refreshSide();
+    } catch (error) {
+      state.messages = [...state.messages, { id: crypto.randomUUID(), role: "assistant", text: error.message, tools: [] }];
+    }
     render();
   };
   document.getElementById("allergens").onblur = async (event) => {
