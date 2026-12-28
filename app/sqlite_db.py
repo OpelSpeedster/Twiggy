@@ -6,6 +6,42 @@ import threading
 from pathlib import Path
 from typing import Any, Iterable
 
+_journal: list[tuple[str, str, Any]] = []
+_recording = True
+
+
+def begin_mutations() -> None:
+    _journal.clear()
+
+
+def take_mutations() -> list[tuple[str, str, Any]]:
+    mutations = list(_journal)
+    _journal.clear()
+    return mutations
+
+
+def record_upsert(collection: str, doc: dict[str, Any]) -> None:
+    if _recording:
+        _journal.append(("upsert", collection, dict(doc)))
+
+
+def record_delete(collection: str, doc_id: str) -> None:
+    if _recording:
+        _journal.append(("delete", collection, doc_id))
+
+
+def apply_mutations(db: "SqliteDatabase", mutations: list[tuple[str, str, Any]]) -> None:
+    global _recording
+    _recording = False
+    try:
+        for op, collection, payload in mutations:
+            if op == "upsert":
+                db[collection].update_one({"_id": payload["_id"]}, {"$set": payload}, upsert=True)
+            else:
+                db[collection].delete_one({"_id": payload})
+    finally:
+        _recording = True
+
 
 def _matches(doc: dict[str, Any], query: dict[str, Any] | None) -> bool:
     if not query:
@@ -102,17 +138,22 @@ class Collection:
             "INSERT INTO documents(collection, id, doc) VALUES (?, ?, ?)",
             (self._name, doc_id, json.dumps(payload, default=str)),
         )
+        record_upsert(self._name, payload)
 
     def insert_many(self, docs: Iterable[dict[str, Any]]) -> None:
         rows = []
+        payloads = []
         for doc in docs:
             payload = dict(doc)
             doc_id = str(payload.get("_id") or payload.get("id") or "")
             if not doc_id:
                 raise ValueError(f"{self._name} document is missing _id")
             payload["_id"] = doc_id
+            payloads.append(payload)
             rows.append((self._name, doc_id, json.dumps(payload, default=str)))
         self._db.executemany("INSERT INTO documents(collection, id, doc) VALUES (?, ?, ?)", rows)
+        for payload in payloads:
+            record_upsert(self._name, payload)
 
     def update_one(self, query: dict[str, Any], update: dict[str, Any], upsert: bool = False) -> None:
         current = self.find_one(query)
@@ -134,15 +175,19 @@ class Collection:
             "INSERT INTO documents(collection, id, doc) VALUES (?, ?, ?) ON CONFLICT(collection, id) DO UPDATE SET doc = excluded.doc",
             (self._name, doc_id, json.dumps(next_doc, default=str)),
         )
+        record_upsert(self._name, next_doc)
 
     def delete_one(self, query: dict[str, Any]) -> None:
         current = self.find_one(query)
         if current is None:
             return
         self._db.execute("DELETE FROM documents WHERE collection = ? AND id = ?", (self._name, str(current["_id"])))
+        record_delete(self._name, str(current["_id"]))
 
     def delete_many(self, query: dict[str, Any] | None = None) -> None:
         if not query:
+            for doc in self._load():
+                record_delete(self._name, str(doc["_id"]))
             self._db.execute("DELETE FROM documents WHERE collection = ?", (self._name,))
             return
         for doc in list(self.find(query)):

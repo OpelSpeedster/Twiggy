@@ -3,13 +3,14 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from app.blob_sync import blob_enabled, download_sqlite, upload_sqlite
+from app.blob_sync import BlobConflict, blob_enabled, download_sqlite, upload_sqlite
 from app.config import data_dir, sqlite_path
-from app.sqlite_db import SqliteDatabase
+from app.sqlite_db import SqliteDatabase, apply_mutations, begin_mutations, take_mutations
 
 _db: SqliteDatabase | None = None
 _catalog: dict[str, Any] | None = None
 _ready = False
+_etag: str | None = None
 
 
 def get_db() -> SqliteDatabase:
@@ -86,12 +87,23 @@ def get_catalog() -> dict[str, Any]:
     return _catalog
 
 
+def _open_fresh() -> None:
+    close_db()
+    get_db()
+    ensure_indexes()
+    seed_if_needed()
+
+
 def init_db() -> None:
-    global _ready
+    global _ready, _etag
     if blob_enabled():
+        begin_mutations()
         close_db()
-        download_sqlite(sqlite_path())
-    elif _ready:
+        _etag = download_sqlite(sqlite_path())
+        _open_fresh()
+        _ready = True
+        return
+    if _ready:
         return
     get_db()
     ensure_indexes()
@@ -100,6 +112,23 @@ def init_db() -> None:
 
 
 def persist_db() -> None:
+    global _etag
     if not blob_enabled():
         return
-    upload_sqlite(sqlite_path())
+    mutations = take_mutations()
+    if not mutations:
+        return
+    last_error: Exception | None = None
+    for _attempt in range(6):
+        try:
+            _etag = upload_sqlite(sqlite_path(), _etag)
+            return
+        except BlobConflict as error:
+            last_error = error
+            close_db()
+            _etag = download_sqlite(sqlite_path())
+            _open_fresh()
+            apply_mutations(get_db(), mutations)
+        except Exception as error:
+            last_error = error
+    raise RuntimeError(f"Database persist failed: {last_error}")

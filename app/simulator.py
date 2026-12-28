@@ -21,7 +21,7 @@ async def _loop() -> None:
 
 def start_order_simulator() -> None:
     global _task
-    if os.getenv("TWIGGY_DISABLE_SIMULATOR") == "1":
+    if os.getenv("TWIGGY_DISABLE_SIMULATOR") == "1" or os.getenv("VERCEL"):
         return
     if _task and not _task.done():
         return

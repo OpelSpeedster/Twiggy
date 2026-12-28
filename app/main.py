@@ -61,6 +61,7 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="Twiggy Genie", lifespan=lifespan)
+_runtime_lock = asyncio.Lock()
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -74,16 +75,17 @@ app.add_middleware(
 async def ensure_runtime(request: Request, call_next):
     if request.url.path.startswith("/static"):
         return await call_next(request)
-    try:
-        init_db()
-    except Exception as error:
-        return JSONResponse({"ok": False, "error": f"Database unavailable: {error}"}, status_code=503)
-    response = await call_next(request)
-    try:
-        persist_db()
-    except Exception as error:
-        return JSONResponse({"ok": False, "error": f"Database persist failed: {error}"}, status_code=503)
-    return response
+    async with _runtime_lock:
+        try:
+            init_db()
+        except Exception as error:
+            return JSONResponse({"ok": False, "error": f"Database unavailable: {error}"}, status_code=503)
+        response = await call_next(request)
+        try:
+            persist_db()
+        except Exception as error:
+            return JSONResponse({"ok": False, "error": f"Database persist failed: {error}"}, status_code=503)
+        return response
 
 
 def cookie_kwargs() -> dict[str, Any]:
