@@ -50,8 +50,11 @@ mcp_asgi = build_mcp_asgi()
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    init_db()
-    start_order_simulator()
+    try:
+        init_db()
+        start_order_simulator()
+    except Exception:
+        pass
     async with mcp.session_manager.run():
         yield
     stop_order_simulator()
