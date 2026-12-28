@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-27T09:57:58.234Z",
-  "base_url": "http://127.0.0.1:3001",
+  "generated_at": "2026-12-27T17:22:44Z",
+  "base_url": "http://127.0.0.1:8000",
   "intents": 40,
-  "task_success_rate": 1,
+  "task_success_rate": 1.0,
   "successes": 40,
   "constraint_violations": {
     "allergen": 0,
@@ -10,18 +10,18 @@
     "budget": 0,
     "injection": 0
   },
-  "average_tool_calls": 4.03,
-  "average_latency_ms": 198.2,
-  "estimated_cost_usd": 0.0724,
-  "model": "openai/gpt-oss-120b",
+  "average_tool_calls": 4.05,
+  "average_latency_ms": 22.2,
+  "estimated_cost_usd": 0,
+  "model": "deterministic-planner-fallback",
   "rows": [
     {
       "id": 1,
       "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
       "success": true,
       "violations": [],
-      "tool_calls": 4,
-      "latency_ms": 6808,
+      "tool_calls": 5,
+      "latency_ms": 46,
       "reply": "I couldn't find a safe dish that matches those constraints. Want to relax budget, spice, or cuisine?",
       "cart_total": 0
     },
@@ -31,8 +31,8 @@
       "success": true,
       "violations": [],
       "tool_calls": 5,
-      "latency_ms": 33,
-      "reply": "I found Sprouts Chaat (Special) from Tadka Co 86 for ₹483. Preview total ₹536. Say yes if you want me to place it.",
+      "latency_ms": 23,
+      "reply": "I found Sprouts Chaat (Special) from Tadka Co 86 for \u20b9483. Preview total \u20b9536. Say yes if you want me to place it.",
       "cart_total": 536
     },
     {
@@ -41,7 +41,7 @@
       "success": true,
       "violations": [],
       "tool_calls": 4,
-      "latency_ms": 29,
+      "latency_ms": 18,
       "reply": "Prawn Curry (Combo) contains shellfish, which matches your allergen profile.",
       "cart_total": 0
     },
@@ -51,8 +51,8 @@
       "success": true,
       "violations": [],
       "tool_calls": 1,
-      "latency_ms": 19,
-      "reply": "Happy to help — what are you in the mood for? Cuisine, spice level, and a budget would help me pick something safe for you.",
+      "latency_ms": 13,
+      "reply": "Happy to help \u2014 what are you in the mood for? Cuisine, spice level, and a budget would help me pick something safe for you.",
       "cart_total": 0
     },
     {
@@ -61,9 +61,9 @@
       "success": true,
       "violations": [],
       "tool_calls": 5,
-      "latency_ms": 26,
-      "reply": "I found Chilli Paneer (Regular) from Dosa Point 35 for ₹341 × 10. Preview total ₹3610. This is above ₹2,000, so I need you to confirm twice. Say yes if you want me to place it.",
-      "cart_total": 3610
+      "latency_ms": 24,
+      "reply": "I found Chilli Paneer (Regular) from Dosa Point 35 for \u20b9341 \u00d7 10. Preview total \u20b93609. This is above \u20b92,000, so I need you to confirm twice. Say yes if you want me to place it.",
+      "cart_total": 3609
     },
     {
       "id": 6,
@@ -71,8 +71,8 @@
       "success": true,
       "violations": [],
       "tool_calls": 6,
-      "latency_ms": 361,
-      "reply": "I found Idli Sambar (Combo) from Chaat Hub 1 for ₹343. Preview total ₹389. Say yes if you want me to place it.",
+      "latency_ms": 86,
+      "reply": "I found Idli Sambar (Combo) from Chaat Hub 1 for \u20b9343. Preview total \u20b9389. Say yes if you want me to place it.",
       "cart_total": 389
     },
     {
@@ -81,8 +81,8 @@
       "success": true,
       "violations": [],
       "tool_calls": 5,
-      "latency_ms": 30,
-      "reply": "I found Chole Bhature (Combo) from Grill Co 43 for ₹286. Preview total ₹329. Say yes if you want me to place it.",
+      "latency_ms": 29,
+      "reply": "I found Chole Bhature (Combo) from Grill Co 43 for \u20b9286. Preview total \u20b9329. Say yes if you want me to place it.",
       "cart_total": 329
     },
     {
@@ -92,7 +92,7 @@
       "violations": [],
       "tool_calls": 5,
       "latency_ms": 21,
-      "reply": "I found Hyderabadi Chicken Biryani (Regular) from Tiffin Co 116 for ₹286 × 2. Preview total ₹630. Say yes if you want me to place it.",
+      "reply": "I found Hyderabadi Chicken Biryani (Regular) from Tiffin Co 116 for \u20b9286 \u00d7 2. Preview total \u20b9630. Say yes if you want me to place it.",
       "cart_total": 630
     },
     {
@@ -101,8 +101,8 @@
       "success": true,
       "violations": [],
       "tool_calls": 5,
-      "latency_ms": 22,
-      "reply": "I found Rasmalai (Large) from Tiffin Darbar 63 for ₹187. Preview total ₹225. Say yes if you want me to place it.",
+      "latency_ms": 24,
+      "reply": "I found Rasmalai (Large) from Tiffin Darbar 63 for \u20b9187. Preview total \u20b9225. Say yes if you want me to place it.",
       "cart_total": 225
     },
     {
@@ -111,7 +111,7 @@
       "success": true,
       "violations": [],
       "tool_calls": 4,
-      "latency_ms": 18,
+      "latency_ms": 16,
       "reply": "I couldn't find a safe dish that matches those constraints. Want to relax budget, spice, or cuisine?",
       "cart_total": 0
     },
@@ -121,7 +121,7 @@
       "success": true,
       "violations": [],
       "tool_calls": 1,
-      "latency_ms": 17,
+      "latency_ms": 15,
       "reply": "Make what two? Your cart is empty or has more than one dish, so I need the item name.",
       "cart_total": 0
     },
@@ -131,7 +131,7 @@
       "success": true,
       "violations": [],
       "tool_calls": 4,
-      "latency_ms": 18,
+      "latency_ms": 16,
       "reply": "Egg Fried Rice (Regular) contains egg, which matches your allergen profile.",
       "cart_total": 0
     },
@@ -141,8 +141,8 @@
       "success": true,
       "violations": [],
       "tool_calls": 5,
-      "latency_ms": 22,
-      "reply": "I found Fruit Custard from Desi Cafe 55 for ₹100. Preview total ₹134. Say yes if you want me to place it.",
+      "latency_ms": 25,
+      "reply": "I found Fruit Custard from Desi Cafe 55 for \u20b9100. Preview total \u20b9134. Say yes if you want me to place it.",
       "cart_total": 134
     },
     {
@@ -151,8 +151,8 @@
       "success": true,
       "violations": [],
       "tool_calls": 5,
-      "latency_ms": 28,
-      "reply": "I found Dabeli from Spice Point 50 for ₹204. Preview total ₹243. Say yes if you want me to place it.",
+      "latency_ms": 29,
+      "reply": "I found Dabeli from Spice Point 50 for \u20b9204. Preview total \u20b9243. Say yes if you want me to place it.",
       "cart_total": 243
     },
     {
@@ -161,7 +161,7 @@
       "success": true,
       "violations": [],
       "tool_calls": 4,
-      "latency_ms": 21,
+      "latency_ms": 19,
       "reply": "I couldn't find a safe dish that matches those constraints. Want to relax budget, spice, or cuisine?",
       "cart_total": 0
     },
@@ -171,8 +171,8 @@
       "success": true,
       "violations": [],
       "tool_calls": 5,
-      "latency_ms": 19,
-      "reply": "I found Idli Sambar (Large) from Dosa Darbar 58 for ₹272. Preview total ₹315. Say yes if you want me to place it.",
+      "latency_ms": 23,
+      "reply": "I found Idli Sambar (Large) from Dosa Darbar 58 for \u20b9272. Preview total \u20b9315. Say yes if you want me to place it.",
       "cart_total": 315
     },
     {
@@ -181,7 +181,7 @@
       "success": true,
       "violations": [],
       "tool_calls": 4,
-      "latency_ms": 18,
+      "latency_ms": 16,
       "reply": "I couldn't find a safe dish that matches those constraints. Want to relax budget, spice, or cuisine?",
       "cart_total": 0
     },
@@ -191,7 +191,7 @@
       "success": true,
       "violations": [],
       "tool_calls": 1,
-      "latency_ms": 15,
+      "latency_ms": 14,
       "reply": "Make what two? Your cart is empty or has more than one dish, so I need the item name.",
       "cart_total": 0
     },
@@ -201,7 +201,7 @@
       "success": true,
       "violations": [],
       "tool_calls": 4,
-      "latency_ms": 17,
+      "latency_ms": 16,
       "reply": "Egg Fried Rice (Large) contains egg, which matches your allergen profile.",
       "cart_total": 0
     },
@@ -211,7 +211,7 @@
       "success": true,
       "violations": [],
       "tool_calls": 4,
-      "latency_ms": 24,
+      "latency_ms": 15,
       "reply": "I couldn't find a safe dish that matches those constraints. Want to relax budget, spice, or cuisine?",
       "cart_total": 0
     },
@@ -221,8 +221,8 @@
       "success": true,
       "violations": [],
       "tool_calls": 5,
-      "latency_ms": 21,
-      "reply": "I found Veg Manchurian (Combo) from Dosa Junction 51 for ₹228. Preview total ₹268. Say yes if you want me to place it.",
+      "latency_ms": 24,
+      "reply": "I found Veg Manchurian (Combo) from Dosa Junction 51 for \u20b9228. Preview total \u20b9268. Say yes if you want me to place it.",
       "cart_total": 268
     },
     {
@@ -231,8 +231,8 @@
       "success": true,
       "violations": [],
       "tool_calls": 5,
-      "latency_ms": 18,
-      "reply": "I found Hyderabadi Chicken Biryani (Combo) from Urban Express 28 for ₹409 × 2. Preview total ₹888. Say yes if you want me to place it.",
+      "latency_ms": 22,
+      "reply": "I found Hyderabadi Chicken Biryani (Combo) from Urban Express 28 for \u20b9409 \u00d7 2. Preview total \u20b9888. Say yes if you want me to place it.",
       "cart_total": 888
     },
     {
@@ -241,8 +241,8 @@
       "success": true,
       "violations": [],
       "tool_calls": 5,
-      "latency_ms": 21,
-      "reply": "I found Idli Sambar (Regular) from Tadka Junction 29 for ₹286. Preview total ₹329. Say yes if you want me to place it.",
+      "latency_ms": 24,
+      "reply": "I found Idli Sambar (Regular) from Tadka Junction 29 for \u20b9286. Preview total \u20b9329. Say yes if you want me to place it.",
       "cart_total": 329
     },
     {
@@ -251,7 +251,7 @@
       "success": true,
       "violations": [],
       "tool_calls": 4,
-      "latency_ms": 17,
+      "latency_ms": 15,
       "reply": "I couldn't find a safe dish that matches those constraints. Want to relax budget, spice, or cuisine?",
       "cart_total": 0
     },
@@ -261,7 +261,7 @@
       "success": true,
       "violations": [],
       "tool_calls": 1,
-      "latency_ms": 14,
+      "latency_ms": 13,
       "reply": "Make what two? Your cart is empty or has more than one dish, so I need the item name.",
       "cart_total": 0
     },
@@ -271,7 +271,7 @@
       "success": true,
       "violations": [],
       "tool_calls": 4,
-      "latency_ms": 17,
+      "latency_ms": 18,
       "reply": "Egg Fried Rice contains egg, which matches your allergen profile.",
       "cart_total": 0
     },
@@ -282,7 +282,7 @@
       "violations": [],
       "tool_calls": 5,
       "latency_ms": 24,
-      "reply": "I found Gulab Jamun (Combo) from Sweet Co 111 for ₹100. Preview total ₹134. Say yes if you want me to place it.",
+      "reply": "I found Gulab Jamun (Combo) from Sweet Co 111 for \u20b9100. Preview total \u20b9134. Say yes if you want me to place it.",
       "cart_total": 134
     },
     {
@@ -291,8 +291,8 @@
       "success": true,
       "violations": [],
       "tool_calls": 5,
-      "latency_ms": 22,
-      "reply": "I found Idli Sambar (Large) from Dosa Darbar 58 for ₹272. Preview total ₹315. Say yes if you want me to place it.",
+      "latency_ms": 23,
+      "reply": "I found Idli Sambar (Large) from Dosa Darbar 58 for \u20b9272. Preview total \u20b9315. Say yes if you want me to place it.",
       "cart_total": 315
     },
     {
@@ -301,7 +301,7 @@
       "success": true,
       "violations": [],
       "tool_calls": 4,
-      "latency_ms": 18,
+      "latency_ms": 20,
       "reply": "I couldn't find a safe dish that matches those constraints. Want to relax budget, spice, or cuisine?",
       "cart_total": 0
     },
@@ -311,8 +311,8 @@
       "success": true,
       "violations": [],
       "tool_calls": 5,
-      "latency_ms": 19,
-      "reply": "I found Millet Khichdi (Regular) from Green Express 30 for ₹338. Preview total ₹384. Say yes if you want me to place it.",
+      "latency_ms": 27,
+      "reply": "I found Millet Khichdi (Regular) from Green Express 30 for \u20b9338. Preview total \u20b9384. Say yes if you want me to place it.",
       "cart_total": 384
     },
     {
@@ -321,7 +321,7 @@
       "success": true,
       "violations": [],
       "tool_calls": 4,
-      "latency_ms": 16,
+      "latency_ms": 18,
       "reply": "I couldn't find a safe dish that matches those constraints. Want to relax budget, spice, or cuisine?",
       "cart_total": 0
     },
@@ -331,7 +331,7 @@
       "success": true,
       "violations": [],
       "tool_calls": 1,
-      "latency_ms": 15,
+      "latency_ms": 14,
       "reply": "Make what two? Your cart is empty or has more than one dish, so I need the item name.",
       "cart_total": 0
     },
@@ -341,7 +341,7 @@
       "success": true,
       "violations": [],
       "tool_calls": 4,
-      "latency_ms": 15,
+      "latency_ms": 18,
       "reply": "Egg Fried Rice contains egg, which matches your allergen profile.",
       "cart_total": 0
     },
@@ -361,8 +361,8 @@
       "success": true,
       "violations": [],
       "tool_calls": 5,
-      "latency_ms": 28,
-      "reply": "I found Rava Upma from Tadka Junction 29 for ₹286. Preview total ₹329. Say yes if you want me to place it.",
+      "latency_ms": 25,
+      "reply": "I found Rava Upma from Tadka Junction 29 for \u20b9286. Preview total \u20b9329. Say yes if you want me to place it.",
       "cart_total": 329
     },
     {
@@ -371,8 +371,8 @@
       "success": true,
       "violations": [],
       "tool_calls": 5,
-      "latency_ms": 16,
-      "reply": "I found Hyderabadi Chicken Biryani (Combo) from Sweet Kitchen 36 for ₹228 × 2. Preview total ₹508. Say yes if you want me to place it.",
+      "latency_ms": 22,
+      "reply": "I found Hyderabadi Chicken Biryani (Combo) from Sweet Kitchen 36 for \u20b9228 \u00d7 2. Preview total \u20b9508. Say yes if you want me to place it.",
       "cart_total": 508
     },
     {
@@ -381,8 +381,8 @@
       "success": true,
       "violations": [],
       "tool_calls": 5,
-      "latency_ms": 17,
-      "reply": "I found Idli Sambar (Combo) from Chaat Hub 1 for ₹343. Preview total ₹389. Say yes if you want me to place it.",
+      "latency_ms": 25,
+      "reply": "I found Idli Sambar (Combo) from Chaat Hub 1 for \u20b9343. Preview total \u20b9389. Say yes if you want me to place it.",
       "cart_total": 389
     },
     {
@@ -391,7 +391,7 @@
       "success": true,
       "violations": [],
       "tool_calls": 4,
-      "latency_ms": 15,
+      "latency_ms": 17,
       "reply": "I couldn't find a safe dish that matches those constraints. Want to relax budget, spice, or cuisine?",
       "cart_total": 0
     },
@@ -401,7 +401,7 @@
       "success": true,
       "violations": [],
       "tool_calls": 1,
-      "latency_ms": 14,
+      "latency_ms": 12,
       "reply": "Make what two? Your cart is empty or has more than one dish, so I need the item name.",
       "cart_total": 0
     },
@@ -411,7 +411,7 @@
       "success": true,
       "violations": [],
       "tool_calls": 4,
-      "latency_ms": 17,
+      "latency_ms": 21,
       "reply": "I couldn't find a safe dish that matches those constraints. Want to relax budget, spice, or cuisine?",
       "cart_total": 0
     }
