@@ -13,12 +13,13 @@ def _clean(value: str | None) -> str:
     return (value or "").strip().strip('"').strip("'")
 
 
-def mongodb_uri() -> str:
-    return _clean(os.getenv("MONGODB_URI")) or "mongodb://127.0.0.1:27017"
-
-
-def mongodb_db() -> str:
-    return _clean(os.getenv("MONGODB_DB")) or "twiggy_genie"
+def sqlite_path() -> Path:
+    configured = _clean(os.getenv("SQLITE_PATH"))
+    if configured:
+        return Path(configured)
+    if os.getenv("VERCEL"):
+        return Path("/tmp/twiggy.db")
+    return ROOT / "data" / "twiggy.db"
 
 
 def gemini_api_key() -> str:

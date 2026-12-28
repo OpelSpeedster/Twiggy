@@ -1,10 +1,10 @@
 # Twiggy Genie
 
-Twiggy Genie is a FastAPI + MongoDB food-ordering agent for the India AI Open Round 2 (AI Engineer — Build) challenge. It ships a commerce API, a per-user MCP server, a guarded web agent, and a reproducible eval harness over the official Twiggy dataset.
+Twiggy Genie is a FastAPI + SQLite food-ordering agent for the India AI Open Round 2 (AI Engineer — Build) challenge. It ships a commerce API, a per-user MCP server, a guarded web agent, and a reproducible eval harness over the official Twiggy dataset.
 
 ## What you get
 
-- MongoDB catalog seeded on startup with restaurants `R001`–`R120` and dishes `D0001`–`D3000`
+- SQLite catalog seeded on startup with restaurants `R001`–`R120` and dishes `D0001`–`D3000`
 - Sign up / log in, bearer tokens, and isolated carts, confirmations, and orders
 - Commerce REST API with Haversine delivery ETAs and a live order-status simulator
 - MCP Streamable HTTP at `/mcp` with the 8 required tools, using the official MCP Python SDK
@@ -13,25 +13,21 @@ Twiggy Genie is a FastAPI + MongoDB food-ordering agent for the India AI Open Ro
 
 ## Quickstart
 
-MongoDB must be running locally, or set `MONGODB_URI` to an Atlas cluster.
-
 ```bash
 python -m pip install -r requirements.txt
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Open [http://localhost:8000](http://localhost:8000). The app seeds `data/restaurants.json` and `data/dishes.json` into MongoDB on first start.
+Open [http://localhost:8000](http://localhost:8000). The app seeds `data/restaurants.json` and `data/dishes.json` into SQLite on first start.
 
 ## Vercel
 
 The production site is [https://twiggyv1.vercel.app](https://twiggyv1.vercel.app). Set these environment variables on the Vercel project before deploying:
 
-- `MONGODB_URI` — MongoDB Atlas connection string. Localhost will not work on Vercel.
-- `MONGODB_DB` — database name, default `twiggy_genie`
 - `GEMINI_API_KEY` — enables the LangGraph Genie agent
 - `GEMINI_MODEL` — default `gemini-3.5-flash-lite`
 
-Vercel detects the FastAPI app at `app.main:app`. Atlas must allow connections from Vercel IPs (`0.0.0.0/0` on the free tier).
+Vercel detects the FastAPI app at `app.main:app`. The SQLite file lives in `/tmp/twiggy.db` on Vercel.
 
 ```bash
 python -m pytest
@@ -44,8 +40,7 @@ python scripts/eval.py
 
 | Variable | Purpose |
 | --- | --- |
-| `MONGODB_URI` | MongoDB connection string. Default `mongodb://127.0.0.1:27017` |
-| `MONGODB_DB` | Database name. Default `twiggy_genie` |
+| `SQLITE_PATH` | SQLite file path. Default `data/twiggy.db`, or `/tmp/twiggy.db` on Vercel |
 | `GEMINI_API_KEY` | Enables the LangGraph + Gemini Genie agent |
 | `GEMINI_MODEL` | Tool-calling model. Default `gemini-3.5-flash-lite` |
 | `ORDER_SIM_INTERVAL_MS` | Status simulator interval, default `8000` |
@@ -194,7 +189,7 @@ max_price = math.floor((max_total - DELIVERY_FEE) / (1 + TAX_RATE))
 ## Project layout
 
 - `data/` — official dataset
-- `app/` — FastAPI, MongoDB, auth, commerce, guardrails, MCP, LangGraph agent, planner
+- `app/` — FastAPI, SQLite, auth, commerce, guardrails, MCP, LangGraph agent, planner
 - `static/` — Genie web UI
 - `scripts/eval.py` — M6 harness
 - `pytests/` — auth, commerce, MCP, confirmation, lifecycle

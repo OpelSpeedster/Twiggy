@@ -14,7 +14,7 @@ def test_health_and_seed(client):
     assert body["ok"] is True
     assert body["restaurants"] == 120
     assert body["dishes"] == 3000
-    assert body["stack"] == "fastapi-mongodb"
+    assert body["stack"] == "fastapi-sqlite"
 
 
 def test_eval_token_and_isolation(client):

@@ -2,7 +2,7 @@
 
 ## Why `confirmation_id` lives in code
 
-A prompt can ask the model to "always confirm", but a model can still call `place_order` too early, reuse an old preview, or place a different cart than the one the user saw. The confirmation token is therefore a MongoDB document, not a chat convention.
+A prompt can ask the model to "always confirm", but a model can still call `place_order` too early, reuse an old preview, or place a different cart than the one the user saw. The confirmation token is therefore a SQLite document, not a chat convention.
 
 `preview_order` writes a document with:
 
@@ -54,7 +54,7 @@ Prompt instructions are a convenience for the model. The service layer is the au
 
 ## Data and ETA
 
-On startup the app connects to MongoDB, creates indexes, and inserts `data/restaurants.json` and `data/dishes.json` without rewriting ids. User coordinates default to the city centre when an eval profile omits lat/lng.
+On startup the app opens SQLite and inserts `data/restaurants.json` and `data/dishes.json` without rewriting ids. User coordinates default to the city centre when an eval profile omits lat/lng.
 
 ETA is `prep_minutes + travel_minutes`, where travel uses Haversine distance between the restaurant and the user's address at 22 km/h.
 

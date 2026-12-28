@@ -3,46 +3,35 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from pymongo import ASCENDING, MongoClient
-from pymongo.database import Database
+from app.config import data_dir, sqlite_path
+from app.sqlite_db import SqliteDatabase
 
-from app.config import data_dir, mongodb_db, mongodb_uri
-
-_client: MongoClient | None = None
+_db: SqliteDatabase | None = None
 _catalog: dict[str, Any] | None = None
 _ready = False
 
 
-def get_client() -> MongoClient:
-    global _client
-    if _client is None:
-        _client = MongoClient(mongodb_uri(), serverSelectionTimeoutMS=5000)
-    return _client
-
-
-def get_db() -> Database:
-    return get_client()[mongodb_db()]
+def get_db() -> SqliteDatabase:
+    global _db
+    if _db is None:
+        _db = SqliteDatabase(sqlite_path())
+    return _db
 
 
 def reset_client() -> None:
-    global _client, _catalog, _ready
-    if _client is not None:
-        _client.close()
-    _client = None
+    global _db, _catalog, _ready
+    if _db is not None:
+        _db.close()
+    _db = None
     _catalog = None
     _ready = False
+    path = sqlite_path()
+    if path.exists():
+        path.unlink()
 
 
 def ensure_indexes() -> None:
-    db = get_db()
-    db.users.create_index("email", unique=True)
-    db.tokens.create_index("user_id")
-    db.tokens.create_index("expires_at")
-    db.dishes.create_index("restaurant_id")
-    db.restaurants.create_index("city")
-    db.orders.create_index([("user_id", ASCENDING), ("created_at", ASCENDING)])
-    db.confirmations.create_index("user_id")
-    db.group_members.create_index([("code", ASCENDING), ("user_id", ASCENDING)], unique=True)
+    return None
 
 
 def _load_json(name: str) -> list[dict[str, Any]]:
@@ -96,7 +85,7 @@ def init_db() -> None:
     global _ready
     if _ready:
         return
-    get_client().admin.command("ping")
+    get_db()
     ensure_indexes()
     seed_if_needed()
     _ready = True

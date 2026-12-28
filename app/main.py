@@ -77,19 +77,7 @@ async def ensure_runtime(request: Request, call_next):
     try:
         init_db()
     except Exception as error:
-        from app.config import mongodb_uri
-
-        uri = mongodb_uri()
-        if not uri or "127.0.0.1" in uri or "localhost" in uri:
-            kind = "localhost"
-        elif uri.startswith("mongodb+srv://") or "mongodb.net" in uri:
-            kind = "atlas"
-        else:
-            kind = "remote"
-        return JSONResponse(
-            {"ok": False, "error": f"Database unavailable: {error}", "mongo": kind},
-            status_code=503,
-        )
+        return JSONResponse({"ok": False, "error": f"Database unavailable: {error}"}, status_code=503)
     return await call_next(request)
 
 
@@ -112,7 +100,7 @@ def health():
         "dishes": db.dishes.count_documents({}),
         "gemini": gemini_enabled(),
         "model": gemini_model() if gemini_enabled() else "deterministic-planner-fallback",
-        "stack": "fastapi-mongodb",
+        "stack": "fastapi-sqlite",
     }
 
 
