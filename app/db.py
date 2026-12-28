@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import json
+import random
+import time
 from typing import Any
 
 from app.blob_sync import BlobConflict, blob_enabled, download_sqlite, upload_sqlite
@@ -119,16 +121,18 @@ def persist_db() -> None:
     if not mutations:
         return
     last_error: Exception | None = None
-    for _attempt in range(6):
+    for attempt in range(12):
         try:
             _etag = upload_sqlite(sqlite_path(), _etag)
             return
         except BlobConflict as error:
             last_error = error
+            time.sleep(0.05 * (attempt + 1) + random.random() * 0.1)
             close_db()
             _etag = download_sqlite(sqlite_path())
             _open_fresh()
             apply_mutations(get_db(), mutations)
         except Exception as error:
             last_error = error
-    raise RuntimeError(f"Database persist failed: {last_error}")
+            time.sleep(0.1 * (attempt + 1))
+    raise RuntimeError(str(last_error))
