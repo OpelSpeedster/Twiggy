@@ -54,7 +54,10 @@ def download_sqlite(path: Path) -> str | None:
             response.raise_for_status()
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(response.content)
-            return response.headers.get("etag")
+            etag = response.headers.get("etag")
+            if etag and etag.startswith("W/"):
+                etag = etag[2:]
+            return etag
         except Exception as error:
             last_error = error
             time.sleep(0.2 * (attempt + 1))
