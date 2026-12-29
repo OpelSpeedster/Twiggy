@@ -38,10 +38,6 @@ def reset_client() -> None:
         path.unlink()
 
 
-def ensure_indexes() -> None:
-    return None
-
-
 def _load_json(name: str) -> list[dict[str, Any]]:
     path = data_dir() / name
     return json.loads(path.read_text(encoding="utf-8"))
@@ -92,7 +88,6 @@ def get_catalog() -> dict[str, Any]:
 def _open_fresh() -> None:
     close_db()
     get_db()
-    ensure_indexes()
     seed_if_needed()
 
 
@@ -108,7 +103,6 @@ def init_db() -> None:
     if _ready:
         return
     get_db()
-    ensure_indexes()
     seed_if_needed()
     _ready = True
 

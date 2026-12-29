@@ -52,13 +52,15 @@ The model never receives raw restaurant descriptions. `get_menu` and `search_res
 
 Prompt instructions are a convenience for the model. The service layer is the authority.
 
-## Data and ETA
+## Data, persistence, and ETA
 
 On startup the app opens SQLite and inserts `data/restaurants.json` and `data/dishes.json` without rewriting ids. User coordinates default to the city centre when an eval profile omits lat/lng.
 
+Locally the database is `data/twiggy.db`, or `SQLITE_PATH` when set. On Vercel the working file is `/tmp/twiggy.db`. Each request downloads the current database from the private Blob store, serves the request, then uploads the file again. An in-process lock keeps one instance from closing SQLite while another request is still using it. Uploads send a strong ETag; if another instance wrote first, the request reloads the latest file, reapplies its own mutations, and retries.
+
 ETA is `prep_minutes + travel_minutes`, where travel uses Haversine distance between the restaurant and the user's address at 22 km/h.
 
-The order simulator advances open orders through `PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED` on `ORDER_SIM_INTERVAL_MS`. `/api/orders/{id}/stream` pushes those transitions over SSE.
+Locally, the order simulator advances open orders through `PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED` on `ORDER_SIM_INTERVAL_MS`. On Vercel that background loop is disabled. `track_order` applies the same interval from the order `created_at` timestamp, and `/api/orders/{id}/stream` pushes those transitions over SSE.
 
 ## Eval failure and fix walkthrough
 

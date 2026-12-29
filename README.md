@@ -6,7 +6,7 @@ Twiggy Genie is a FastAPI + SQLite food-ordering agent for the India AI Open Rou
 
 - SQLite catalog seeded on startup with restaurants `R001`–`R120` and dishes `D0001`–`D3000`
 - Sign up / log in, bearer tokens, and isolated carts, confirmations, and orders
-- Commerce REST API with Haversine delivery ETAs and a live order-status simulator
+- Commerce REST API with Haversine delivery ETAs and live order-status updates
 - MCP Streamable HTTP at `/mcp` with the 8 required tools, using the official MCP Python SDK
 - Genie chat UI with tool traces, cart, profile, voice, Hinglish, group orders, live weather, and SSE tracking
 - Code-level allergen, diet, closed-restaurant, ₹2,000, budget, confirmation, and prompt-injection guardrails
@@ -18,16 +18,7 @@ python -m pip install -r requirements.txt
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Open [http://localhost:8000](http://localhost:8000). The app seeds `data/restaurants.json` and `data/dishes.json` into SQLite on first start.
-
-## Vercel
-
-The production site is [https://twiggyv1.vercel.app](https://twiggyv1.vercel.app). Set these environment variables on the Vercel project before deploying:
-
-- `GEMINI_API_KEY` — enables the LangGraph Genie agent
-- `GEMINI_MODEL` — default `gemini-3.5-flash-lite`
-
-Vercel detects the FastAPI app at `app.main:app`. The SQLite file lives in `/tmp/twiggy.db` and is synced to the private Vercel Blob store so every function instance sees the same users, carts, and orders.
+Open [http://localhost:8000](http://localhost:8000). The app seeds `data/restaurants.json` and `data/dishes.json` into SQLite on first start. The default database file is `data/twiggy.db`.
 
 ```bash
 python -m pytest
@@ -36,14 +27,29 @@ python scripts/eval.py
 
 `python scripts/eval.py` talks to `EVAL_BASE_URL` when set, otherwise `http://127.0.0.1:8000`. If that server is down, the script starts uvicorn itself.
 
+## Vercel
+
+The production site is [https://twiggyv1.vercel.app](https://twiggyv1.vercel.app). Vercel detects the FastAPI app at `app.main:app`.
+
+On Vercel the SQLite file lives in `/tmp/twiggy.db`. Each request downloads the latest database from a private Vercel Blob store, applies the request, then uploads the file again. Writes use a strong ETag so overlapping requests merge instead of dropping tokens, carts, or profile updates.
+
+Connect a private Blob store to the project so Vercel provides `BLOB_READ_WRITE_TOKEN`. Also set:
+
+- `GEMINI_API_KEY` — enables the LangGraph Genie agent
+- `GEMINI_MODEL` — default `gemini-3.5-flash-lite`
+
+`BLOB_STORE_ID` is optional. If it is missing, the store id is read from the Blob token.
+
 ## Environment
 
 | Variable | Purpose |
 | --- | --- |
 | `SQLITE_PATH` | SQLite file path. Default `data/twiggy.db`, or `/tmp/twiggy.db` on Vercel |
+| `BLOB_READ_WRITE_TOKEN` | Private Blob token used to share SQLite across Vercel instances |
+| `BLOB_STORE_ID` | Optional Blob store id. Derived from the token when omitted |
 | `GEMINI_API_KEY` | Enables the LangGraph + Gemini Genie agent |
 | `GEMINI_MODEL` | Tool-calling model. Default `gemini-3.5-flash-lite` |
-| `ORDER_SIM_INTERVAL_MS` | Status simulator interval, default `8000` |
+| `ORDER_SIM_INTERVAL_MS` | Status step interval, default `8000` |
 | `CONFIRMATION_TTL_MS` | `preview_order` confirmation lifetime, default `600000` |
 | `TWIGGY_FORCE_PLANNER` | Set to `1` to skip Gemini and use the deterministic planner |
 
@@ -81,9 +87,12 @@ Delivery ETA = dish/restaurant `prep_minutes` + travel time from restaurant lat/
 
 Closed restaurants (`is_open: false`) cannot be added to a cart or ordered.
 
+Locally, a background simulator advances open orders every `ORDER_SIM_INTERVAL_MS`. On Vercel the same interval is applied from the order `created_at` timestamp when the order is tracked.
+
 ## MCP server
 
 Endpoint: `POST/GET/DELETE http://localhost:8000/mcp`  
+Production: `https://twiggyv1.vercel.app/mcp`  
 Auth: `Authorization: Bearer <token>`  
 Transport: Streamable HTTP via the official MCP Python SDK
 
@@ -189,8 +198,8 @@ max_price = math.floor((max_total - DELIVERY_FEE) / (1 + TAX_RATE))
 ## Project layout
 
 - `data/` — official dataset
-- `app/` — FastAPI, SQLite, auth, commerce, guardrails, MCP, LangGraph agent, planner
+- `app/` — FastAPI, SQLite, Blob sync, auth, commerce, guardrails, MCP, LangGraph agent, planner
 - `static/` — Genie web UI
 - `scripts/eval.py` — M6 harness
 - `pytests/` — auth, commerce, MCP, confirmation, lifecycle
-- `ARCHITECTURE.md` — confirmation tokens, agent policy, guardrail layers
+- `ARCHITECTURE.md` — confirmation tokens, agent policy, guardrail layers, Vercel persistence
